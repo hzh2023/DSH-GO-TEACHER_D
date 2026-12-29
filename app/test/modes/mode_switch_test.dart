@@ -25,14 +25,14 @@ Widget _app(Widget home) => ProviderScope(
 );
 
 void main() {
-  test('the companion is the default startup mode without a saved choice', () async {
+  test('classic mode (work) is the default startup mode without a saved choice', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final loaded = container.listen(appModeProvider, (_, _) {});
     await Future<void>.delayed(Duration.zero);
     expect(loaded.read().loaded, isTrue);
-    expect(loaded.read().startup, AppMode.companion);
+    expect(loaded.read().startup, AppMode.work);
   });
 
   testWidgets('a launch opens straight into the startup mode, and back lands in 工作', (tester) async {

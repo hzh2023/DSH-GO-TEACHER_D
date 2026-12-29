@@ -83,6 +83,7 @@ import '../shell/page_frame.dart';
 import '../workshop/workshop_screen.dart';
 import '../workspace/directory_picker.dart';
 import 'companion_ask.dart';
+import 'd_teacher_midnight_backdrop.dart';
 import 'companion_chrome.dart';
 import 'companion_assistant_settings.dart';
 import 'companion_draft_inputs.dart';
@@ -3836,6 +3837,12 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     final room = Stack(
       fit: StackFit.expand,
       children: [
+        if (_teacher && showStage)
+          ExcludeSemantics(
+            child: DTeacherMidnightBackdrop(
+              bottomInset: composerBottom + CompanionComposer.minimumHeight - 8,
+            ),
+          ),
         if (showStage)
           // A finger landing on her already counts, before the stage knows
           // whether it was a tap, a pat or nothing (C452 §5.1).
@@ -3854,7 +3861,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                   ),
             ),
           ),
-        if ((showStage && !_stageReady) || (_phase == _Phase.setup && _arriving))
+        if ((showStage && !_stageReady && !_teacher) || (_phase == _Phase.setup && _arriving))
           CompanionWater(child: CompanionArriving(teacher: _teacher))
         else if (_phase == _Phase.setup)
           CompanionWelcome(

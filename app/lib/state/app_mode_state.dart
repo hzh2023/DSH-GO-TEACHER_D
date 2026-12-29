@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum AppMode { work, companion, tavern }
 
 class AppModeState {
-  const AppModeState({this.startup = AppMode.companion, this.loaded = false});
+  const AppModeState({this.startup = AppMode.work, this.loaded = false});
 
   /// The mode a launch opens in.
   final AppMode startup;
@@ -32,12 +32,12 @@ class AppModeController extends Notifier<AppModeState> {
   }
 
   Future<void> _load() async {
-    var startup = AppMode.companion;
+    var startup = AppMode.work;
     try {
       final prefs = await SharedPreferences.getInstance();
-      startup = AppMode.values.asNameMap()[prefs.getString(key)] ?? AppMode.companion;
+      startup = AppMode.values.asNameMap()[prefs.getString(key)] ?? AppMode.work;
     } catch (_) {
-      // No preferences backend (tests) or an unreadable store: 伙伴.
+      // No preferences backend (tests) or an unreadable store: 经典模式.
     }
     // A choice made while reading back wins over the stored value.
     if (!state.loaded) state = AppModeState(startup: startup, loaded: true);

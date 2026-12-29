@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../state/composer_quote.dart' show splitQuote;
 import '../../common/expand_reveal.dart';
 import '../../theme/app_icons.dart';
@@ -218,10 +219,72 @@ class UserBubble extends StatelessWidget {
                   ),
                 ),
               _PendingSlot(label: pendingLabel, icon: pendingIcon, actions: pendingActions),
+              if (interactive && shown.trim().isNotEmpty)
+                _UserMessageInlineActions(text: _shown, onEdit: onEdit),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _UserMessageInlineActions extends StatefulWidget {
+  const _UserMessageInlineActions({required this.text, this.onEdit});
+
+  final String text;
+  final VoidCallback? onEdit;
+
+  @override
+  State<_UserMessageInlineActions> createState() => _UserMessageInlineActionsState();
+}
+
+class _UserMessageInlineActionsState extends State<_UserMessageInlineActions> {
+  bool _copied = false;
+
+  void _copy() {
+    copyMessage(context, widget.text, toast: false);
+    setState(() => _copied = true);
+    Future.delayed(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    final muted = DshColors.of(context).textTertiary;
+    final style = IconButton.styleFrom(
+      minimumSize: const Size.square(32),
+      maximumSize: const Size.square(32),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      foregroundColor: muted,
+      iconSize: 17,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: const ValueKey('user-msg-copy'),
+            tooltip: _copied ? l10n.commonCopied : l10n.commonCopy,
+            onPressed: _copy,
+            style: style.copyWith(foregroundColor: WidgetStatePropertyAll(_copied ? colors.primary : muted)),
+            icon: Icon(_copied ? AppIcons.done : AppIcons.copy),
+          ),
+          if (widget.onEdit != null)
+            IconButton(
+              key: const ValueKey('user-msg-edit'),
+              tooltip: MessageAction.edit.label,
+              onPressed: widget.onEdit,
+              style: style,
+              icon: const Icon(AppIcons.edit),
+            ),
+        ],
+      ),
     );
   }
 }

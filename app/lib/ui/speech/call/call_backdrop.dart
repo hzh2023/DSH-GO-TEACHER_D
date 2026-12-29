@@ -24,6 +24,7 @@ import '../../../state/voice_settings.dart';
 import '../../common/app_sheet.dart';
 import '../../companion/companion_stage.dart';
 import '../../companion/companion_voice_page.dart';
+import '../../companion/d_teacher_midnight_backdrop.dart';
 import '../../settings/settings_widgets.dart';
 import '../../settings/voice_settings_page.dart';
 import '../../theme/app_icons.dart';
@@ -183,8 +184,10 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
       return IgnorePointer(child: custom(widget.controller, _events.onReady, () => widget.onFailed()));
     }
     final store = _store;
-    if (store == null) return const SizedBox.expand();
-    return AnimatedOpacity(
+    if (store == null) {
+      return _teacher ? const IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156)) : const SizedBox.expand();
+    }
+    final stage = AnimatedOpacity(
       opacity: _ready ? 1 : 0,
       duration: AppMotion.of(context, AppMotion.slow),
       curve: AppMotion.enter,
@@ -193,10 +196,18 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
           store: store,
           controller: widget.controller,
           events: _events,
-          bare: true,
+          bare: !_teacher,
           comicBottom: _teacher ? 156 : null,
         ),
       ),
+    );
+    if (!_teacher) return stage;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156)),
+        stage,
+      ],
     );
   }
 }
@@ -533,24 +544,7 @@ class _TeacherBackdropPreview extends StatelessWidget {
   const _TeacherBackdropPreview();
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF1A4B7C), Color(0xFF0A2142), Color(0xFF040D20)],
-      ),
-    ),
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      child: Image.asset(
-        'assets/companion/d-teacher-portrait-cutout.png',
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomCenter,
-        errorBuilder: (_, _, _) => const Center(child: Icon(AppIcons.companionVoice, color: Colors.white70, size: 28)),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => const DTeacherMidnightBackdrop(compact: true);
 }
 
 /// 快 / 适中 / 耐心, for 停顿多久算说完 here and in the settings.

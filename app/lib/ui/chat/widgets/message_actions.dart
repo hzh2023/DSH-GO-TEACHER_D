@@ -142,6 +142,7 @@ class _ReplyActionRowState extends State<ReplyActionRow> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
+          key: const ValueKey('reply-copy'),
           tooltip: _copied ? l10n.commonCopied : l10n.commonCopy,
           onPressed: _copy,
           style: style.copyWith(foregroundColor: WidgetStatePropertyAll(_copied ? colors.primary : muted)),
@@ -151,17 +152,7 @@ class _ReplyActionRowState extends State<ReplyActionRow> {
                 : Icon(_copied ? AppIcons.done : AppIcons.copy, key: ValueKey(_copied)),
           ),
         ),
-        if (onShare != null)
-          IconButton(
-            key: const ValueKey('reply-share'),
-            tooltip: l10n.commonShare,
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              onShare();
-            },
-            style: style,
-            icon: const Icon(AppIcons.share),
-          ),
+        if (onRegenerate != null) busyKey(MessageAction.regenerate, onRegenerate, widget.regenerating),
         if (onReadAloud != null)
           IconButton(
             key: const ValueKey('reply-read-aloud'),
@@ -183,10 +174,26 @@ class _ReplyActionRowState extends State<ReplyActionRow> {
               ReadAloudPhase.playing => const Icon(AppIcons.stop, key: ValueKey('read-playing')),
             }),
           ),
+        if (onShare != null)
+          IconButton(
+            key: const ValueKey('reply-share'),
+            tooltip: l10n.commonShare,
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              onShare();
+            },
+            style: style,
+            icon: const Icon(AppIcons.share),
+          ),
         if (onBranch != null) busyKey(MessageAction.branch, onBranch, widget.branching),
-        if (onRegenerate != null) busyKey(MessageAction.regenerate, onRegenerate, widget.regenerating),
         if (onMore != null)
-          IconButton(tooltip: l10n.commonMore, onPressed: onMore, style: style, icon: const Icon(AppIcons.more)),
+          IconButton(
+            key: const ValueKey('reply-more'),
+            tooltip: l10n.commonMore,
+            onPressed: onMore,
+            style: style,
+            icon: const Icon(AppIcons.more),
+          ),
       ],
     );
     final trailing = widget.trailing;

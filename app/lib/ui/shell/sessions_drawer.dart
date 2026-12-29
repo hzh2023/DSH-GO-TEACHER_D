@@ -173,16 +173,16 @@ class SessionsDrawer extends ConsumerWidget {
                           child: FittedBox(fit: BoxFit.scaleDown, child: DeepSeekDrawerLockup(fontSize: 19)),
                         ),
                       ),
-                      // 模式 and 网页模式, quietly: the one solid element stays 新对话.
-                      const ModeKey(),
-                      const SizedBox(width: 8),
+                      // 模式 and 网页模式: make 模式 clearly visible for effortless switching.
+                      const ModeKey(showLabel: true),
+                      const SizedBox(width: 6),
                       const WebModeKey(tier: GlassTier.pill),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       // When even the lockup's room is not enough, 新对话
                       // keeps its glyph and lets its words go.
                       NewChatButton(
                         onTap: newChat,
-                        compact: NewChatButton.widthOf(context) > box.maxWidth - (36 + 8 + 36 + 8),
+                        compact: NewChatButton.widthOf(context) > box.maxWidth - (78 + 6 + 36 + 6),
                       ),
                     ],
                   ),

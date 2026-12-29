@@ -149,21 +149,66 @@ String appModeShortLabel(L10n l10n, AppMode mode) => switch (mode) {
 
 /// The drawer's key to 模式, beside 网页模式.
 class ModeKey extends StatelessWidget {
-  const ModeKey({super.key, this.current = AppMode.work, this.size = 36, this.tier = GlassTier.pill});
+  const ModeKey({
+    super.key,
+    this.current = AppMode.work,
+    this.size = 36,
+    this.tier = GlassTier.pill,
+    this.showLabel = false,
+  });
 
   final AppMode current;
   final double size;
   final GlassTier tier;
+  final bool showLabel;
 
   @override
-  Widget build(BuildContext context) => GlassIconButton(
-    key: const ValueKey('mode-key'),
-    icon: AppIcons.modes,
-    tooltip: context.l10n.modeKeyTooltip,
-    size: size,
-    tier: tier,
-    onPressed: () => unawaited(showModeSheet(context, current: current)),
-  );
+  Widget build(BuildContext context) {
+    if (!showLabel) {
+      return GlassIconButton(
+        key: const ValueKey('mode-key'),
+        icon: AppIcons.modes,
+        tooltip: context.l10n.modeKeyTooltip,
+        size: size,
+        tier: tier,
+        onPressed: () => unawaited(showModeSheet(context, current: current)),
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    final label = context.l10n.modeSheetTitle;
+    return Semantics(
+      button: true,
+      label: context.l10n.modeKeyTooltip,
+      child: Material(
+        key: const ValueKey('mode-key'),
+        color: scheme.primary.withValues(alpha: scheme.brightness == Brightness.dark ? 0.18 : 0.10),
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => unawaited(showModeSheet(context, current: current)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(AppIcons.modes, size: 15, color: scheme.primary),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.primary,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Opens the startup mode once per launch, before the home shows: until then
