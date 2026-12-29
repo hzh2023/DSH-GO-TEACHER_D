@@ -1,0 +1,10 @@
+{
+  "modeSheetTitle": "模式",
+  "modeKeyTooltip": "切换模式",
+  "modeWork": "经典模式",
+  "modeWorkShort": "经典",
+  "modeWorkSubtitle": "原版 DeepSeek 对话体验",
+  "modeCompanionShort": "伙伴",
+  "modeTavernSubtitle": "导入角色卡，开始一段故事",
+  "modeStartup": "启动时进入"
+}

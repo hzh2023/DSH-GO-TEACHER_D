@@ -1,0 +1,10 @@
+{
+  "modeSheetTitle": "Mode",
+  "modeKeyTooltip": "Switch mode",
+  "modeWork": "Classic",
+  "modeWorkShort": "Classic",
+  "modeWorkSubtitle": "Classic DeepSeek chat",
+  "modeCompanionShort": "Companion",
+  "modeTavernSubtitle": "Import a character card and start a story",
+  "modeStartup": "Open on launch"
+}
