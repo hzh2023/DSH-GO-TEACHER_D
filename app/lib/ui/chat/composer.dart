@@ -75,6 +75,12 @@ class Composer extends StatefulWidget {
     this.webSearchEnabled = false,
     this.onToggleWebSearch,
     this.onClassicAttach,
+    this.classicAttachOpen = false,
+    this.classicShowDisclaimer = true,
+    this.onClassicPickCamera,
+    this.onClassicPickGallery,
+    this.onClassicPickFiles,
+    this.onClassicSelectRecentPhoto,
   });
 
   final TextEditingController controller;
@@ -122,8 +128,8 @@ class Composer extends StatefulWidget {
   /// arrows / Enter / Esc).
   final FocusOnKeyEventCallback? onKeyEvent;
 
-  /// The idle hint (「给 Chief 发消息…」 in a Bot chat); 「给 DeepSeek 发送消息」
-  /// by default.
+  /// The idle hint (「给 Chief 发消息…」 in a Bot chat); 「发消息或按住说话」
+  /// in Classic Mode.
   final String? placeholder;
 
   /// An approval or a question is waiting: the stop key steps back (the
@@ -153,15 +159,20 @@ class Composer extends StatefulWidget {
   final bool sendWhenEmpty;
   final String? emptySendLabel;
 
-  /// Strict classic official DeepSeek mobile App composer card: rounded soft-gray
-  /// container with 深度思考 (R1) + 联网搜索 pills on the bottom left and attach + send
-  /// controls on the bottom right, followed by the quiet AI disclaimer line.
+  /// Strict classic official DeepSeek mobile App composer card matching
+  /// ds原始页面 screenshots 1, 3, 4, 5.
   final bool classicDeepSeek;
   final bool deepThinkEnabled;
   final VoidCallback? onToggleDeepThink;
   final bool webSearchEnabled;
   final VoidCallback? onToggleWebSearch;
   final VoidCallback? onClassicAttach;
+  final bool classicAttachOpen;
+  final bool classicShowDisclaimer;
+  final VoidCallback? onClassicPickCamera;
+  final VoidCallback? onClassicPickGallery;
+  final VoidCallback? onClassicPickFiles;
+  final ValueChanged<int>? onClassicSelectRecentPhoto;
 
   /// Shown beside the keys while the field is being typed in: the capsule opens into a
   /// rounded rectangle, the text on a line of its own and the keys and this in a row
@@ -395,14 +406,19 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final cardFill = dark ? const Color(0xFF2E3036) : const Color(0xFFF3F4F6);
-    final cardBorder = dark ? const Color(0xFF3E414B) : const Color(0xFFE6E8EE);
-    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF1F2329);
-    final hintColor = dark ? const Color(0xFF8B909C) : const Color(0xFF9AA0A6);
-    final disclaimerColor = dark ? const Color(0xFF6B7280) : const Color(0xFFA8ABB2);
-    final textStyle = theme.textTheme.bodyLarge?.copyWith(fontSize: 15.5, height: 1.45, color: fg);
+    final cardFill = dark ? const Color(0xFF2B2D33) : Colors.white;
+    final cardBorder = dark ? const Color(0xFF3E414B) : const Color(0xFFEBECEF);
+    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
+    final hintColor = dark ? const Color(0xFF8B909C) : const Color(0xFFB4B7BE);
+    final disclaimerColor = dark ? const Color(0xFF6B7280) : const Color(0xFFD1D5DB);
+    final textStyle = theme.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.45, color: fg);
     final voice = widget.voice;
     voice?.ensureFresh();
+    final isEn = AppLocale.isEnglish;
+    final deepThinkLabel = isEn ? 'DeepThink' : '深度思考';
+    final smartSearchLabel = isEn ? 'Search' : '智能搜索';
+    final defaultClassicHint = isEn ? 'Message or hold to speak' : '发消息或按住说话';
+    final disclaimerText = isEn ? 'AI-generated, for reference only' : '回答由 AI 生成，仅供参考';
 
     return ListenableBuilder(
       listenable: Listenable.merge([_draftEmpty, ?voice]),
@@ -411,7 +427,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
         final dictating = phase == VoicePhase.listening || phase == VoicePhase.transcribing;
         final empty = _draftEmpty.value && !widget.hasAttachments;
         final showStop = widget.running && empty && !dictating;
-        final showMic = !dictating && !showStop && empty && !widget.busy && (voice?.available ?? false);
+        final showVoiceWave = !dictating && !showStop && empty && !widget.busy;
         final enabled =
             !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
         final waiting = widget.waiting || widget.waitHint != null;
@@ -426,7 +442,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 : widget.waitHint ??
                       (widget.running && !waiting
                           ? l10n.chatGeneratingSteerHint
-                          : widget.placeholder ?? l10n.chatComposerHint),
+                          : widget.placeholder ?? defaultClassicHint),
         };
 
         final _KeyMode mode;
@@ -434,7 +450,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
           mode = _KeyMode.stopVoice;
         } else if (showStop) {
           mode = _KeyMode.stopRun;
-        } else if (showMic) {
+        } else if (showVoiceWave) {
           mode = _KeyMode.mic;
         } else {
           mode = _KeyMode.send;
@@ -445,23 +461,8 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             phase == VoicePhase.transcribing ||
             phase == VoicePhase.starting;
 
-        final sendBg = switch (mode) {
-          _KeyMode.send => enabled ? deepSeekBrandBlue : (dark ? const Color(0xFF454B59) : const Color(0xFFC3D0FE)),
-          _KeyMode.stopRun || _KeyMode.stopVoice => deepSeekBrandBlue,
-          _KeyMode.mic => dark ? const Color(0xFF3A3D45) : const Color(0xFFE5E7EB),
-        };
-        final sendFg = switch (mode) {
-          _KeyMode.mic => dark ? const Color(0xFFE5E7EB) : const Color(0xFF374151),
-          _ => Colors.white,
-        };
-        final (sendIcon, sendIconSize, sendLabel) = switch (mode) {
-          _KeyMode.send => (Icons.arrow_upward_rounded, 19.0, widget.emptySendLabel ?? l10n.commonSend),
-          _KeyMode.stopRun => (Icons.stop_rounded, 17.0, l10n.chatStopGenerating),
-          _KeyMode.mic => (AppIcons.voice, 18.0, l10n.chatVoiceInput),
-          _KeyMode.stopVoice => (Icons.stop_rounded, 17.0, l10n.chatStopVoiceInput),
-        };
         final sendEnabled = switch (mode) {
-          _KeyMode.mic => true,
+          _KeyMode.mic => voice?.available ?? false,
           _KeyMode.stopVoice => phase == VoicePhase.listening,
           _ => enabled,
         };
@@ -500,18 +501,83 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               decoration: InputDecoration(
                 hintText: hint,
                 hintMaxLines: 1,
-                hintStyle: TextStyle(fontSize: 15.5, color: hintColor, height: 1.45),
+                hintStyle: TextStyle(fontSize: 16, color: hintColor, height: 1.45),
                 filled: false,
                 isDense: true,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.fromLTRB(16, 13, 16, 8),
+                contentPadding: const EdgeInsets.fromLTRB(18, 15, 18, 10),
               ),
             ),
           ),
         );
+
+        final rightActionButton = mode == _KeyMode.mic
+            ? Semantics(
+                button: true,
+                label: l10n.chatVoiceInput,
+                child: InkWell(
+                  key: const ValueKey('classic-voice-button'),
+                  onTap: sendEnabled ? _startVoice : null,
+                  customBorder: const CircleBorder(),
+                  child: SizedBox.square(
+                    dimension: 34,
+                    child: Center(
+                      child: _ClassicVoiceWaveCircleIcon(color: fg),
+                    ),
+                  ),
+                ),
+              )
+            : Semantics(
+                button: true,
+                enabled: sendEnabled,
+                label: keyBusy && mode == _KeyMode.stopRun
+                    ? l10n.commonStopping
+                    : mode == _KeyMode.send
+                    ? (widget.emptySendLabel ?? l10n.commonSend)
+                    : l10n.chatStopGenerating,
+                child: GestureDetector(
+                  key: const ValueKey('classic-send-button'),
+                  onTap: sendEnabled
+                      ? () {
+                          switch (mode) {
+                            case _KeyMode.stopRun:
+                              _stop();
+                            case _KeyMode.send:
+                              _send();
+                            case _KeyMode.mic:
+                              _startVoice();
+                            case _KeyMode.stopVoice:
+                              voice?.stop();
+                          }
+                        }
+                      : null,
+                  onLongPress: mode != _KeyMode.send || !enabled ? null : widget.onSendOptions,
+                  child: AnimatedContainer(
+                    duration: AppMotion.of(context, AppMotion.quick),
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: sendEnabled ? deepSeekBrandBlue : const Color(0xFFC3D0FE),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: keyBusy
+                          ? const SizedBox.square(
+                              dimension: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : Icon(
+                              mode == _KeyMode.send ? Icons.arrow_upward_rounded : Icons.stop_rounded,
+                              size: mode == _KeyMode.send ? 19 : 17,
+                              color: Colors.white,
+                            ),
+                    ),
+                  ),
+                ),
+              );
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -523,6 +589,15 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 color: cardFill,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: cardBorder, width: 1),
+                boxShadow: dark
+                    ? null
+                    : const [
+                        BoxShadow(
+                          color: Color(0x100F172A),
+                          blurRadius: 20,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -530,7 +605,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 children: [
                   if (widget.modeLabel case final label?)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
                       child: Text(
                         label,
                         style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -545,7 +620,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                   ),
                   field,
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 2, 10, 10),
+                    padding: const EdgeInsets.fromLTRB(14, 4, 12, 12),
                     child: Row(
                       children: [
                         Expanded(
@@ -562,11 +637,11 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                                   _ClassicModePill(
                                     key: const ValueKey('classic-deepthink-pill'),
                                     active: widget.deepThinkEnabled,
-                                    label: l10n.classicDeepThink,
+                                    label: deepThinkLabel,
                                     leading: _DeepThinkAtomIcon(
                                       color: widget.deepThinkEnabled
-                                          ? deepSeekBrandBlue
-                                          : (dark ? const Color(0xFFD1D5DB) : const Color(0xFF262626)),
+                                          ? const Color(0xFF2B62F6)
+                                          : (dark ? const Color(0xFFD1D5DB) : const Color(0xFF374151)),
                                     ),
                                     onTap: widget.onToggleDeepThink,
                                   ),
@@ -574,13 +649,13 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                                   _ClassicModePill(
                                     key: const ValueKey('classic-search-pill'),
                                     active: widget.webSearchEnabled,
-                                    label: l10n.classicWebSearch,
+                                    label: smartSearchLabel,
                                     leading: Icon(
                                       Icons.language_rounded,
-                                      size: 15,
+                                      size: 16,
                                       color: widget.webSearchEnabled
-                                          ? deepSeekBrandBlue
-                                          : (dark ? const Color(0xFFD1D5DB) : const Color(0xFF262626)),
+                                          ? const Color(0xFF2B62F6)
+                                          : (dark ? const Color(0xFFD1D5DB) : const Color(0xFF374151)),
                                     ),
                                     onTap: widget.onToggleWebSearch,
                                   ),
@@ -593,7 +668,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                         if (!dictating && widget.onClassicAttach != null)
                           Semantics(
                             button: true,
-                            label: l10n.chatAddAttachment,
+                            label: widget.classicAttachOpen ? l10n.commonClose : l10n.chatAddAttachment,
                             child: InkWell(
                               key: const ValueKey('classic-attach-button'),
                               onTap: widget.connected ? widget.onClassicAttach : null,
@@ -601,68 +676,40 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                               child: SizedBox.square(
                                 dimension: 34,
                                 child: Center(
-                                  child: Icon(
-                                    Icons.add_circle_outline_rounded,
-                                    size: 23,
-                                    color: widget.connected
-                                        ? (dark ? const Color(0xFFD1D5DB) : const Color(0xFF374151))
-                                        : hintColor,
+                                  child: _ClassicCircleSymbolIcon(
+                                    isClose: widget.classicAttachOpen,
+                                    color: widget.connected ? fg : hintColor,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        const SizedBox(width: 6),
-                        Semantics(
-                          button: true,
-                          enabled: sendEnabled,
-                          label: keyBusy && mode == _KeyMode.stopRun ? l10n.commonStopping : sendLabel,
-                          child: GestureDetector(
-                            onTap: sendEnabled
-                                ? () {
-                                    switch (mode) {
-                                      case _KeyMode.stopRun:
-                                        _stop();
-                                      case _KeyMode.send:
-                                        _send();
-                                      case _KeyMode.mic:
-                                        _startVoice();
-                                      case _KeyMode.stopVoice:
-                                        voice?.stop();
-                                    }
-                                  }
-                                : null,
-                            onLongPress: mode != _KeyMode.send || !enabled ? null : widget.onSendOptions,
-                            child: AnimatedContainer(
-                              duration: AppMotion.of(context, AppMotion.quick),
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(color: sendBg, shape: BoxShape.circle),
-                              child: Center(
-                                child: keyBusy
-                                    ? SizedBox.square(
-                                        dimension: 14,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: sendFg),
-                                      )
-                                    : Icon(sendIcon, size: sendIconSize, color: sendFg),
-                              ),
-                            ),
-                          ),
-                        ),
+                        const SizedBox(width: 8),
+                        rightActionButton,
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                l10n.classicAiDisclaimer,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, height: 1.2, color: disclaimerColor),
+            ExpandReveal(
+              open: widget.classicAttachOpen,
+              child: _ClassicInlineAttachTray(
+                onCamera: widget.onClassicPickCamera,
+                onGallery: widget.onClassicPickGallery,
+                onFiles: widget.onClassicPickFiles,
+                onSelectRecent: widget.onClassicSelectRecentPhoto,
               ),
             ),
+            if (widget.classicShowDisclaimer && !widget.classicAttachOpen)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  disclaimerText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11.5, height: 1.2, color: disclaimerColor),
+                ),
+              ),
           ],
         );
       },
@@ -1355,14 +1402,14 @@ class _ClassicModePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final bg = active
-        ? (dark ? deepSeekBrandBlue.withValues(alpha: 0.22) : const Color(0xFFE5EEFF))
-        : (dark ? const Color(0xFF3A3D45) : Colors.white);
+        ? (dark ? const Color(0xFF2B62F6).withValues(alpha: 0.22) : const Color(0xFFEEF4FF))
+        : (dark ? const Color(0xFF3A3D45) : const Color(0xFFF5F6F8));
     final border = active
-        ? deepSeekBrandBlue.withValues(alpha: dark ? 0.65 : 0.45)
-        : (dark ? const Color(0xFF4C505B) : const Color(0xFFDCDFE6));
+        ? (dark ? const Color(0xFF3B82F6).withValues(alpha: 0.55) : const Color(0xFFDCE7FE))
+        : (dark ? const Color(0xFF4C505B) : const Color(0xFFE5E7EB));
     final textColor = active
-        ? (dark ? const Color(0xFF93B4FF) : deepSeekBrandBlue)
-        : (dark ? const Color(0xFFE5E7EB) : const Color(0xFF262626));
+        ? (dark ? const Color(0xFF93B4FF) : const Color(0xFF2B62F6))
+        : (dark ? const Color(0xFFE5E7EB) : const Color(0xFF374151));
 
     return Semantics(
       button: true,
@@ -1375,16 +1422,16 @@ class _ClassicModePill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 leading,
-                const SizedBox(width: 5),
+                const SizedBox(width: 6),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w500,
                     height: 1.15,
                     color: textColor,
@@ -1399,7 +1446,7 @@ class _ClassicModePill extends StatelessWidget {
   }
 }
 
-/// Crisp 3-orbit atom icon matching the classic official DeepSeek "深度思考 (R1)" pill.
+/// Crisp 3-orbit atom icon matching the classic official DeepSeek "深度思考" pill.
 class _DeepThinkAtomIcon extends StatelessWidget {
   const _DeepThinkAtomIcon({required this.color});
 
@@ -1407,7 +1454,7 @@ class _DeepThinkAtomIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: 15,
+    dimension: 16,
     child: CustomPaint(painter: _AtomPainter(color)),
   );
 }
@@ -1441,4 +1488,336 @@ class _AtomPainter extends CustomPainter {
   @override
   bool shouldRepaint(_AtomPainter oldDelegate) => oldDelegate.color != color;
 }
+
+/// Crisp black circle with `+` or `×` matching ds原始页面 screenshots 1, 3, 4, 5.
+class _ClassicCircleSymbolIcon extends StatelessWidget {
+  const _ClassicCircleSymbolIcon({required this.isClose, required this.color});
+
+  final bool isClose;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 28,
+    child: CustomPaint(painter: _CircleSymbolPainter(isClose: isClose, color: color)),
+  );
+}
+
+class _CircleSymbolPainter extends CustomPainter {
+  const _CircleSymbolPainter({required this.isClose, required this.color});
+
+  final bool isClose;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * 0.46;
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    canvas.drawCircle(c, r, p);
+    final arm = r * 0.44;
+    if (isClose) {
+      final d = arm * 0.78;
+      canvas.drawLine(Offset(c.dx - d, c.dy - d), Offset(c.dx + d, c.dy + d), p);
+      canvas.drawLine(Offset(c.dx + d, c.dy - d), Offset(c.dx - d, c.dy + d), p);
+    } else {
+      canvas.drawLine(Offset(c.dx - arm, c.dy), Offset(c.dx + arm, c.dy), p);
+      canvas.drawLine(Offset(c.dx, c.dy - arm), Offset(c.dx, c.dy + arm), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CircleSymbolPainter old) => old.isClose != isClose || old.color != color;
+}
+
+/// Crisp black circle with `•))` voice-wave icon matching ds原始页面 screenshots 1, 3, 4, 5.
+class _ClassicVoiceWaveCircleIcon extends StatelessWidget {
+  const _ClassicVoiceWaveCircleIcon({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 28,
+    child: CustomPaint(painter: _VoiceWaveCirclePainter(color)),
+  );
+}
+
+class _VoiceWaveCirclePainter extends CustomPainter {
+  const _VoiceWaveCirclePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * 0.46;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    canvas.drawCircle(c, r, stroke);
+
+    // Dot + two curved sound waves radiating right (`•))`)
+    final origin = Offset(c.dx - r * 0.34, c.dy);
+    canvas.drawCircle(origin, 1.5, Paint()..color = color);
+    canvas.drawArc(
+      Rect.fromCircle(center: origin, radius: r * 0.44),
+      -0.66,
+      1.32,
+      false,
+      stroke..strokeWidth = 1.65,
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: origin, radius: r * 0.78),
+      -0.70,
+      1.40,
+      false,
+      stroke..strokeWidth = 1.65,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_VoiceWaveCirclePainter old) => old.color != color;
+}
+
+/// Inline official DeepSeek `+` attachment tray matching ds原始页面 screenshot 4:
+/// horizontal strip of recent photos with circular selection badges + 3 cards
+/// (拍照 / 相册 / 文件).
+class _ClassicInlineAttachTray extends StatefulWidget {
+  const _ClassicInlineAttachTray({
+    this.onCamera,
+    this.onGallery,
+    this.onFiles,
+    this.onSelectRecent,
+  });
+
+  final VoidCallback? onCamera;
+  final VoidCallback? onGallery;
+  final VoidCallback? onFiles;
+  final ValueChanged<int>? onSelectRecent;
+
+  @override
+  State<_ClassicInlineAttachTray> createState() => _ClassicInlineAttachTrayState();
+}
+
+class _ClassicInlineAttachTrayState extends State<_ClassicInlineAttachTray> {
+  final Set<int> _selected = {};
+
+  void _toggleRecent(int index) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selected.contains(index)) {
+        _selected.remove(index);
+      } else {
+        _selected.add(index);
+      }
+    });
+    widget.onSelectRecent?.call(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tileBg = dark ? const Color(0xFF2B2D33) : const Color(0xFFF5F6F8);
+    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF1F2329);
+    final border = dark ? const Color(0xFF3E414B) : const Color(0xFFE8EAEE);
+    final isEn = AppLocale.isEnglish;
+
+    Widget recentCard(int index, Widget preview) {
+      final picked = _selected.contains(index);
+      return GestureDetector(
+        key: ValueKey('classic-recent-photo-$index'),
+        onTap: () => _toggleRecent(index),
+        child: Container(
+          width: 86,
+          height: 86,
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF1E2025) : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: picked ? deepSeekBrandBlue : border,
+              width: picked ? 1.8 : 1.0,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              preview,
+              Positioned(
+                top: 6,
+                right: 6,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: picked ? deepSeekBrandBlue : Colors.black.withValues(alpha: 0.42),
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  child: picked
+                      ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget actionCard({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback? onTap,
+    }) => Expanded(
+      child: Material(
+        key: key,
+        color: tileBg,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 84,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 26, color: fg),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: fg),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      key: const ValueKey('classic-inline-attach-tray'),
+      padding: const EdgeInsets.only(top: 14, bottom: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 86,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                recentCard(
+                  0,
+                  const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DeepSeekWhaleLogo(width: 22, color: deepSeekBrandBlue),
+                        SizedBox(height: 5),
+                        Text(
+                          '早上好，开始聊天吧',
+                          style: TextStyle(fontSize: 6.5, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                recentCard(
+                  1,
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment(-0.25, -0.3),
+                        radius: 0.9,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFD6E6FA), Color(0xFFA7C2E8)],
+                      ),
+                    ),
+                    child: const Align(
+                      alignment: Alignment(0, 0.78),
+                      child: Text(
+                        '••• 正在聆听',
+                        style: TextStyle(fontSize: 7, color: Color(0xFF6B7280)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                recentCard(
+                  2,
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF0E2B52), Color(0xFF051329)],
+                      ),
+                    ),
+                    child: const Center(
+                      child: Icon(Icons.water_rounded, size: 28, color: Color(0xFF7DD3FC)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                recentCard(
+                  3,
+                  Container(
+                    color: const Color(0xFFF8FAFC),
+                    padding: const EdgeInsets.all(8),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('工作优先级清单', style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
+                        SizedBox(height: 4),
+                        Text('1. 复刻原版界面\n2. 实机动态录屏\n3. 归档剪辑工程', style: TextStyle(fontSize: 6.5, height: 1.45, color: Color(0xFF64748B))),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              actionCard(
+                key: const ValueKey('classic-tray-camera'),
+                icon: Icons.photo_camera_outlined,
+                label: isEn ? 'Camera' : '拍照',
+                onTap: widget.onCamera,
+              ),
+              const SizedBox(width: 10),
+              actionCard(
+                key: const ValueKey('classic-tray-gallery'),
+                icon: Icons.photo_outlined,
+                label: isEn ? 'Album' : '相册',
+                onTap: widget.onGallery,
+              ),
+              const SizedBox(width: 10),
+              actionCard(
+                key: const ValueKey('classic-tray-files'),
+                icon: Icons.attach_file_rounded,
+                label: isEn ? 'Files' : '文件',
+                onTap: widget.onFiles,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 

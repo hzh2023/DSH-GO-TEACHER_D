@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../state/classic_reply_versions.dart';
 import '../../../state/composer_quote.dart' show splitQuote;
 import '../../common/expand_reveal.dart';
 import '../../theme/app_icons.dart';
@@ -32,7 +33,7 @@ import 'theme_role_tag.dart';
 /// 可识别的凭据(API Key、令牌、私钥、地址里的密码)只在屏幕上遮挡
 /// ([SecretText]);复制、选择文字、编辑拿到的都是原文。已发送的消息每段
 /// 带眼睛可以显示,乐观气泡只遮挡。
-class UserBubble extends StatelessWidget {
+class UserBubble extends StatefulWidget {
   const UserBubble({
     super.key,
     required this.text,
@@ -64,12 +65,21 @@ class UserBubble extends StatelessWidget {
   /// "引用" in the long-press menu (and in 选择文字); null leaves it out.
   final ValueChanged<String>? onQuote;
 
+  @override
+  State<UserBubble> createState() => _UserBubbleState();
+}
+
+class _UserBubbleState extends State<UserBubble> {
+  bool _classicActionsExpanded = false;
+  Offset? _tapDownPos;
+  DateTime? _tapDownAt;
+
   /// What the bubble shows: a generation request without its header.
-  String get _shown => GenerateHeader.parse(text)?.description ?? text;
+  String get _shown => GenerateHeader.parse(widget.text)?.description ?? widget.text;
 
   Future<void> _menu(BuildContext context) async {
-    final onEdit = this.onEdit;
-    final onQuote = this.onQuote;
+    final onEdit = widget.onEdit;
+    final onQuote = widget.onQuote;
     final action = await showMessageMenu(
       context,
       // 菜单顶部的预览也是显示,同样遮挡;预览会把 `**` 当粗体删掉,
@@ -100,23 +110,27 @@ class UserBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final classic = ClassicDeepSeekScope.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final surfaces = DshSurfaces.of(context);
     final themeStyle = DshThemeStyle.of(context);
     final scheme = Theme.of(context).colorScheme;
     final bubbleVariant = themeStyle.components.userBubbleStyle;
-    final textColor = switch (bubbleVariant) {
-      ThemeUserBubbleStyle.accent => scheme.onPrimaryContainer,
-      ThemeUserBubbleStyle.minimal => scheme.onSurface,
-      _ => surfaces.onUserBubble,
-    };
+    final textColor = classic
+        ? (dark ? const Color(0xFFF3F4F6) : const Color(0xFF111827))
+        : switch (bubbleVariant) {
+            ThemeUserBubbleStyle.accent => scheme.onPrimaryContainer,
+            ThemeUserBubbleStyle.minimal => scheme.onSurface,
+            _ => surfaces.onUserBubble,
+          };
     final style = AppType.chatBody(context, color: textColor);
     // A generation request (generation mode's parameter header on the first
     // line): the description is the bubble, the parameters a small line under
     // the bubble; the header itself is for the host's plugin.
-    final generate = GenerateHeader.parse(text);
-    final shown = generate?.description ?? text;
+    final generate = GenerateHeader.parse(widget.text);
+    final shown = generate?.description ?? widget.text;
     final (:quote, :body) = splitQuote(shown);
-    final interactive = pendingLabel == null;
+    final interactive = widget.pendingLabel == null;
     // Long-press selects in place. `@` references draw as chips; text with a
     // credential stays a plain SecretText.
     Widget content = ReferenceText(quote == null ? shown : body, style: style, interactive: interactive);
@@ -134,7 +148,17 @@ class UserBubble extends StatelessWidget {
 
     // Its own semantics node, carrying the text; a screen reader's long-press
     // opens the menu.
-    final Decoration bubbleDecoration = themeStyle.pack == null
+    final Decoration bubbleDecoration = classic
+        ? BoxDecoration(
+            color: dark ? const Color(0xFF2B3548) : const Color(0xFFEEF3FE),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(6),
+            ),
+          )
+        : themeStyle.pack == null
         ? ShapeDecoration(color: surfaces.userBubble, shape: AppShape.bubble)
         : switch (bubbleVariant) {
             ThemeUserBubbleStyle.soft => ShapeDecoration(
@@ -158,28 +182,52 @@ class UserBubble extends StatelessWidget {
               ),
             ),
           };
-    final bubble = Semantics(
+    Widget bubble = Semantics(
       container: true,
       header: true,
       onLongPress: () => _menu(context),
       child: DecoratedBox(
         decoration: bubbleDecoration,
         child: Padding(
-          padding: themeStyle.pack == null
+          padding: classic
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
+              : themeStyle.pack == null
               ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
               : EdgeInsets.symmetric(horizontal: themeStyle.shapes.bubblePadH, vertical: themeStyle.shapes.bubblePadV),
           child: MessageSelection(
             text: _shown,
-            onQuote: onQuote,
-            onEdit: onEdit,
+            onQuote: widget.onQuote,
+            onEdit: widget.onEdit,
             onMore: () => _menu(context),
             child: content,
           ),
         ),
       ),
     );
+    if (classic && interactive) {
+      bubble = Listener(
+        key: const ValueKey('classic-user-bubble'),
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (e) {
+          _tapDownPos = e.position;
+          _tapDownAt = DateTime.now();
+        },
+        onPointerUp: (e) {
+          final start = _tapDownPos;
+          final at = _tapDownAt;
+          _tapDownPos = null;
+          _tapDownAt = null;
+          if (start == null || at == null) return;
+          if ((e.position - start).distance < 10 && DateTime.now().difference(at).inMilliseconds < 400) {
+            setState(() => _classicActionsExpanded = !_classicActionsExpanded);
+          }
+        },
+        child: bubble,
+      );
+    }
 
-    final roleTag = themeStyle.pack == null ? null : themeRoleTag(context, themeStyle, user: true);
+    final roleTag = classic || themeStyle.pack == null ? null : themeRoleTag(context, themeStyle, user: true);
+    final showInlineActions = interactive && shown.trim().isNotEmpty && (!classic || _classicActionsExpanded);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -192,17 +240,17 @@ class UserBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               ?roleTag,
-              if (attachments case final a?)
+              if (widget.attachments case final a?)
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: pendingLabel == null ? a : Opacity(opacity: 0.72, child: a),
+                  child: widget.pendingLabel == null ? a : Opacity(opacity: 0.72, child: a),
                 ),
-              if (attachments != null && shown.trim().isNotEmpty) const SizedBox(height: 8),
+              if (widget.attachments != null && shown.trim().isNotEmpty) const SizedBox(height: 8),
               if (shown.trim().isNotEmpty)
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: maxWidth),
                   child: AnimatedOpacity(
-                    opacity: pendingLabel == null ? 1 : 0.72,
+                    opacity: widget.pendingLabel == null ? 1 : 0.72,
                     duration: AppMotion.of(context, AppMotion.quick),
                     child: bubble,
                   ),
@@ -212,15 +260,19 @@ class UserBubble extends StatelessWidget {
                   constraints: BoxConstraints(maxWidth: maxWidth),
                   child: Padding(
                     padding: EdgeInsets.only(
-                      top: shown.trim().isEmpty && attachments == null ? 0 : GenerateParamsLine.gap,
+                      top: shown.trim().isEmpty && widget.attachments == null ? 0 : GenerateParamsLine.gap,
                       right: GenerateParamsLine.inset,
                     ),
                     child: GenerateParamsLine(header: header),
                   ),
                 ),
-              _PendingSlot(label: pendingLabel, icon: pendingIcon, actions: pendingActions),
-              if (interactive && shown.trim().isNotEmpty)
-                _UserMessageInlineActions(text: _shown, onEdit: onEdit),
+              _PendingSlot(label: widget.pendingLabel, icon: widget.pendingIcon, actions: widget.pendingActions),
+              ExpandReveal(
+                open: showInlineActions,
+                child: showInlineActions
+                    ? _UserMessageInlineActions(text: _shown, onEdit: widget.onEdit)
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         );

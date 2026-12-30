@@ -271,19 +271,163 @@ class _FieldPainter extends CustomPainter {
 
 /// The sphere of glass. Its resting diameter is [size] × 0.5; the rest is its glow.
 class CallLight extends StatelessWidget {
-  const CallLight({super.key, required this.scene, required this.palette, this.size = 300});
+  const CallLight({
+    super.key,
+    required this.scene,
+    required this.palette,
+    this.size = 300,
+    this.classicPearl = false,
+  });
 
   final CallScene scene;
   final CallPalette palette;
   final double size;
 
+  /// Renders the official DeepSeek translucent milky-white / ice-blue pearl orb
+  /// matching ds原始页面 screenshot 2.
+  final bool classicPearl;
+
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _GlassPainter(scene, palette)),
+      child: CustomPaint(
+        painter: classicPearl ? _ClassicPearlOrbPainter(scene) : _GlassPainter(scene, palette),
+      ),
     ),
   );
+}
+
+/// Official DeepSeek mobile App translucent pearl / frosted ice-blue glass orb
+/// (ds原始页面 screenshot 2): bright pure-white top-left specular sheen, soft
+/// drifting periwinkle & sky-blue mist inside, and a crisp white luminous rim.
+class _ClassicPearlOrbPainter extends CustomPainter {
+  _ClassicPearlOrbPainter(this.scene) : super(repaint: scene);
+
+  final CallScene scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final r = size.shortestSide * 0.36 * scene.scale;
+    if (r <= 0.5) return;
+    final fade = scene.appear;
+    final muted = scene.muted;
+    final t = scene.flow;
+    final disc = Rect.fromCircle(center: center, radius: r);
+
+    // 1. Very soft diffuse ice-blue outer aura on white background
+    final auraR = r * 1.42;
+    canvas.drawCircle(
+      center,
+      auraR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            _drain(const Color(0xFFBFD7F6), muted).withValues(alpha: (0.28 + scene.glow * 0.25) * fade),
+            _drain(const Color(0xFFDCEBFF), muted).withValues(alpha: 0.12 * fade),
+            const Color(0x00DCEBFF),
+          ],
+          stops: const [0.45, 0.78, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: auraR)),
+    );
+
+    canvas.save();
+    canvas.clipPath(Path()..addOval(disc));
+
+    // 2. Pearl base fill: translucent misty off-white -> soft sky-periwinkle
+    canvas.drawRect(
+      disc,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.26, -0.34),
+          radius: 1.08,
+          colors: [
+            const Color(0xFFFFFFFF).withValues(alpha: fade),
+            _drain(const Color(0xFFEDF5FF), muted).withValues(alpha: fade),
+            _drain(const Color(0xFFD2E4FA), muted).withValues(alpha: fade),
+            _drain(const Color(0xFFB5CCE9), muted).withValues(alpha: fade),
+          ],
+          stops: const [0.0, 0.38, 0.74, 1.0],
+        ).createShader(disc),
+    );
+
+    // 3. Soft drifting inner liquid-cloud shadows (right-upper & bottom-left depth)
+    final p1 = center + Offset(r * (0.48 + 0.12 * math.sin(t * 0.9)), r * (-0.28 + 0.12 * math.cos(t * 0.75)));
+    canvas.drawCircle(
+      p1,
+      r * (0.68 + scene.level * 0.12),
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            _drain(const Color(0xFF83A0CB), muted).withValues(alpha: (0.44 + scene.glow * 0.18) * fade),
+            _drain(const Color(0xFF9FB8DE), muted).withValues(alpha: 0.18 * fade),
+            const Color(0x009FB8DE),
+          ],
+        ).createShader(Rect.fromCircle(center: p1, radius: r * 0.78)),
+    );
+
+    final p2 = center + Offset(r * (-0.28 + 0.14 * math.cos(t * 0.65)), r * (0.46 + 0.10 * math.sin(t * 0.85)));
+    canvas.drawCircle(
+      p2,
+      r * (0.76 + scene.level * 0.14),
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            _drain(const Color(0xFFA7C4EC), muted).withValues(alpha: (0.48 + scene.glow * 0.20) * fade),
+            _drain(const Color(0xFFC9DDF8), muted).withValues(alpha: 0.16 * fade),
+            const Color(0x00C9DDF8),
+          ],
+        ).createShader(Rect.fromCircle(center: p2, radius: r * 0.85)),
+    );
+
+    // 4. Crisp bright white top-left specular crescent highlight (exact pearl sheen)
+    final hiCenter = center + Offset(-r * (0.28 - 0.05 * math.sin(t * 0.7)), -r * (0.46 - 0.04 * math.cos(t * 0.6)));
+    canvas.drawCircle(
+      hiCenter,
+      r * 0.52,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.96 * fade),
+            Colors.white.withValues(alpha: 0.58 * fade),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.48, 1.0],
+        ).createShader(Rect.fromCircle(center: hiCenter, radius: r * 0.52)),
+    );
+
+    // 5. Inner bright glass edge refraction ring
+    canvas.drawCircle(
+      center,
+      r - 2.5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6.5
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0.62 * fade),
+          ],
+          stops: const [0.82, 1.0],
+        ).createShader(disc),
+    );
+
+    canvas.restore();
+
+    // 6. Outer razor-clean luminous white rim
+    canvas.drawCircle(
+      center,
+      r - 0.8,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = Colors.white.withValues(alpha: 0.92 * fade),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ClassicPearlOrbPainter old) => false;
 }
 
 class _GlassPainter extends CustomPainter {

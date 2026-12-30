@@ -33,6 +33,7 @@ import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
 import '../../state/chat_state.dart';
+import '../../state/classic_reply_versions.dart';
 import '../../state/commands_state.dart';
 import '../../state/compose_inbox.dart';
 import '../../state/composer_insert.dart';
@@ -194,7 +195,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   final _input = MentionTextController();
   bool _classicDeepThink = true;
-  bool _classicWebSearch = false;
+  bool _classicWebSearch = true;
+  bool _classicAttachOpen = false;
 
   /// The composer as plugin controls and ui.json capsules see it.
   late final _nativeHost = _ChatComposerHost(this);
@@ -1133,6 +1135,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     }
   }
 
+  /// Directly launches camera / gallery / file picker from the inline Classic `+` tray.
+  Future<void> _pickClassicAttachment(AttachSource source) async {
+    if (_classicAttachOpen) {
+      setState(() => _classicAttachOpen = false);
+    }
+    final room = maxAttachments - _drafts.length;
+    if (room <= 0) {
+      _toast(appL10n.chatAttachmentLimit(maxAttachments));
+      return;
+    }
+    final scope = _draftScope;
+    final picker = ref.read(attachmentPickerProvider);
+    final PickedAttachments picked;
+    try {
+      picked = switch (source) {
+        AttachSource.gallery => PickedAttachments(await picker.pickImages(limit: room)),
+        AttachSource.camera => PickedAttachments([?await picker.takePhoto()]),
+        AttachSource.files => await picker.pickFiles(limit: room, heldBytes: totalAttachmentBytes(_drafts)),
+      };
+    } on PlatformException catch (e) {
+      if (!mounted || !identical(_draftScope, scope)) return;
+      _toast(
+        e.code.contains('denied') || e.code.contains('permission')
+            ? appL10n.chatAttachmentPermission
+            : chatErrorText(e, action: appL10n.chatOpenAttachmentFailed),
+      );
+      return;
+    } catch (e) {
+      if (!mounted || !identical(_draftScope, scope)) return;
+      _toast(chatErrorText(e, action: appL10n.chatReadFailed));
+      return;
+    }
+    if (!mounted || !identical(_draftScope, scope)) return;
+    _addDrafts(picked.attachments, problem: picked.problem);
+  }
+
   /// An image from the keyboard (screenshot, sticker): into the tray, not sent.
   void _pasteContent(KeyboardInsertedContent content) {
     final data = content.data;
@@ -1953,22 +1991,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                   ? null
                                   : (meta, item) => unawaited(_reuseMedia(sessionId, meta, item, video: true)),
                               // Keyed by conversation: opening another one fades it in.
-                              child: FluidFadeIn(
-                                key: ValueKey(sessionId),
-                                child: ChatList(
+                              child: ClassicDeepSeekScope(
+                                enabled: classicChrome,
+                                child: FluidFadeIn(
                                   key: ValueKey(sessionId),
-                                  sessionId: sessionId,
-                                  toTop: _toTop,
-                                  topInset: headerHeight,
-                                  bottomInset: _ChatLayout.overlap,
-                                  scrolledUnder: _scrolledUnder,
-                                  onWithdraw: _withdraw,
-                                  onSendNow: _sendNow,
-                                  onEditPrompt: _compose,
-                                  onResend: _resend,
-                                  onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
-                                  onToast: _composerToast,
-                                  onSwitchModel: readOnly ? null : _switchModel,
+                                  child: ChatList(
+                                    key: ValueKey(sessionId),
+                                    sessionId: sessionId,
+                                    toTop: _toTop,
+                                    topInset: headerHeight,
+                                    bottomInset: _ChatLayout.overlap,
+                                    scrolledUnder: _scrolledUnder,
+                                    onWithdraw: _withdraw,
+                                    onSendNow: _sendNow,
+                                    onEditPrompt: _compose,
+                                    onResend: _resend,
+                                    onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
+                                    onToast: _composerToast,
+                                    onSwitchModel: readOnly ? null : _switchModel,
+                                  ),
                                 ),
                               ),
                             ),
@@ -2005,6 +2046,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                       aside: typing,
                       child: ChatHeader(
                         classicDeepSeek: classicChrome,
+                        classicShowTitle: sessionId != null,
+                        autoReadAloud: ref.watch(classicAutoReadProvider),
+                        onToggleAutoReadAloud: () {
+                          HapticFeedback.selectionClick();
+                          final next = !ref.read(classicAutoReadProvider);
+                          ref.read(classicAutoReadProvider.notifier).set(next);
+                          if (!next) {
+                            ref.read(readAloudProvider.notifier).stop();
+                          }
+                          _composerToast(next ? '已开启自动朗读' : '已关闭自动朗读');
+                        },
                         scrolledUnder: sessionId == null ? null : _scrolledUnder,
                         title: title,
                         status: status,
@@ -2333,7 +2385,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                       HapticFeedback.selectionClick();
                                       setState(() => _classicWebSearch = !_classicWebSearch);
                                     },
-                                    onClassicAttach: _attach,
+                                    classicAttachOpen: _classicAttachOpen,
+                                    classicShowDisclaimer: sessionId != null,
+                                    onClassicAttach: () {
+                                      HapticFeedback.selectionClick();
+                                      _focus.unfocus();
+                                      setState(() => _classicAttachOpen = !_classicAttachOpen);
+                                    },
+                                    onClassicPickCamera: () => unawaited(_pickClassicAttachment(AttachSource.camera)),
+                                    onClassicPickGallery: () => unawaited(_pickClassicAttachment(AttachSource.gallery)),
+                                    onClassicPickFiles: () => unawaited(_pickClassicAttachment(AttachSource.files)),
+                                    onClassicSelectRecentPhoto: (index) {
+                                      _composerToast('已选中近期照片 ${index + 1}');
+                                    },
                                     keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
                                     footer: _composerOpens(context) && !isChild
                                         ? ComposerModelPill(

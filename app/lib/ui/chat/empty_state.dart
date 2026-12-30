@@ -227,15 +227,32 @@ class ChatEmptyState extends StatelessWidget {
   static Widget _startAligned(Widget? current, List<Widget> previous) =>
       Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]);
 
+  /// Official DeepSeek mobile App time-of-day greeting (ds原始页面 screenshot 1).
+  static String classicGreetingFor(DateTime now) {
+    final h = now.hour;
+    if (AppLocale.isEnglish) {
+      if (h >= 5 && h < 12) return 'Good morning, let\'s chat';
+      if (h >= 12 && h < 14) return 'Good noon, let\'s chat';
+      if (h >= 14 && h < 18) return 'Good afternoon, let\'s chat';
+      if (h >= 18 && h < 23) return 'Good evening, let\'s chat';
+      return 'Late night, let\'s chat';
+    }
+    if (h >= 5 && h < 12) return '早上好，开始聊天吧';
+    if (h >= 12 && h < 14) return '中午好，开始聊天吧';
+    if (h >= 14 && h < 18) return '下午好，开始聊天吧';
+    if (h >= 18 && h < 23) return '晚上好，开始聊天吧';
+    return '夜深了，开始聊天吧';
+  }
+
   Widget _buildClassicEmpty(BuildContext context) {
     final l10n = context.l10n;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final retry = connected ? null : onReconnect;
     final idle = connected || retry != null ? null : this.idle;
-    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF1F2329);
+    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF1A1A1A);
     final muted = dark ? const Color(0xFF9CA3AF) : const Color(0xFF86909C);
-    final subtitle = connected
-        ? l10n.classicDeepSeekSubtitle
+    final String? statusLine = connected
+        ? null
         : retry != null
         ? l10n.commonEngineUnreachable
         : idle != null
@@ -244,13 +261,15 @@ class ChatEmptyState extends StatelessWidget {
         ? (tidying ? l10n.phoneEngineTidyingFilesEllipsis : l10n.viewEmptyStarting)
         : connecting
         ? l10n.viewEmptyConnecting
-        : l10n.classicDeepSeekSubtitle;
+        : null;
 
     final Widget? actionPill = retry != null
         ? EmptyPrimaryPill(key: const ValueKey('reconnect'), label: l10n.viewEmptyReconnect, onTap: retry)
         : idle != null
         ? EmptyPrimaryPill(key: ValueKey(idle.label), label: idle.label, onTap: idle.onTap)
         : null;
+
+    final greeting = classicGreetingFor(now ?? chatClock());
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -262,31 +281,34 @@ class ChatEmptyState extends StatelessWidget {
             children: [
               const DeepSeekWhaleLogo(
                 key: ValueKey('classic-deepseek-whale'),
-                width: 58,
+                width: 52,
                 color: deepSeekBrandBlue,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Text(
-                l10n.classicDeepSeekGreeting,
+                greeting,
+                key: const ValueKey('classic-deepseek-greeting'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  height: 1.3,
-                  letterSpacing: -0.2,
+                  height: 1.32,
+                  letterSpacing: 0.1,
                   color: fg,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.55,
-                  color: muted,
+              if (statusLine != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  statusLine,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.5,
+                    color: muted,
+                  ),
                 ),
-              ),
+              ],
               if (actionPill != null) ...[
                 const SizedBox(height: 20),
                 actionPill,

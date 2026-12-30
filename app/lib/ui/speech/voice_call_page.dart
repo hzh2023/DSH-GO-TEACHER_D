@@ -41,6 +41,7 @@ import '../../state/voice_state.dart';
 import '../chat/voice/voice_bridge.dart';
 import '../companion/companion_ask.dart';
 import '../companion/companion_stage.dart';
+import '../companion/d_teacher_midnight_backdrop.dart' show DTeacherMood;
 import '../fx/voice_ring/voice_ring.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -62,9 +63,15 @@ Future<void> openChatCall(
   BuildContext context, {
   required String title,
   required Future<String?> Function() session,
+  bool classicDeepSeek = true,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  await openVoiceCall(context, title: title, conversation: ChatCallConversation(container, session));
+  await openVoiceCall(
+    context,
+    title: title,
+    conversation: ChatCallConversation(container, session),
+    classicDeepSeek: classicDeepSeek,
+  );
 }
 
 /// Opens a call with [conversation]; [backdrop], when given, is the picture
@@ -74,6 +81,7 @@ Future<void> openVoiceCall(
   required String title,
   required CallConversation conversation,
   CallBackdrop? backdrop,
+  bool classicDeepSeek = false,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   container.read(readAloudProvider.notifier).stop();
@@ -83,7 +91,12 @@ Future<void> openVoiceCall(
       fullscreenDialog: true,
       transitionDuration: AppMotion.of(context, const Duration(milliseconds: 520)),
       reverseTransitionDuration: AppMotion.of(context, AppMotion.collapse),
-      pageBuilder: (_, _, _) => VoiceCallPage(title: title, conversation: conversation, backdrop: backdrop),
+      pageBuilder: (_, _, _) => VoiceCallPage(
+        title: title,
+        conversation: conversation,
+        backdrop: backdrop,
+        classicDeepSeek: classicDeepSeek,
+      ),
       transitionsBuilder: (_, animation, _, child) {
         final curve = CurvedAnimation(parent: animation, curve: AppMotion.enter, reverseCurve: AppMotion.exit);
         // Opening: the page rises out of the dark.
@@ -99,13 +112,22 @@ Future<void> openVoiceCall(
 }
 
 class VoiceCallPage extends ConsumerStatefulWidget {
-  const VoiceCallPage({super.key, required this.title, required this.conversation, this.backdrop});
+  const VoiceCallPage({
+    super.key,
+    required this.title,
+    required this.conversation,
+    this.backdrop,
+    this.classicDeepSeek = false,
+  });
 
   final String title;
   final CallConversation conversation;
 
   /// The picture behind the call instead of the one in the call settings.
   final CallBackdrop? backdrop;
+
+  /// Renders the official DeepSeek white pearl-orb voice call screen (ds原始页面 screenshot 2).
+  final bool classicDeepSeek;
 
   @override
   ConsumerState<VoiceCallPage> createState() => _VoiceCallPageState();
@@ -533,9 +555,281 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
           child: child,
         );
 
+  /// Shows inline text captions in Classic DeepSeek call mode when `文` is tapped.
+  bool _classicCaptionsVisible = false;
+
   void _openTranscript() {
     HapticFeedback.selectionClick();
     unawaited(showCallTranscript(context, _call));
+  }
+
+  DTeacherMood get _teacherMood => switch (_call.phase) {
+    CallPhase.speaking => DTeacherMood.speaking,
+    CallPhase.thinking || CallPhase.starting => DTeacherMood.thinking,
+    CallPhase.ended => DTeacherMood.idle,
+    _ => DTeacherMood.listening,
+  };
+
+  (String, bool) _classicStatus(L10n l10n) {
+    if (_call.phase == CallPhase.ended) return _status(l10n);
+    if (_call.muted && _call.phase != CallPhase.speaking && _call.phase != CallPhase.thinking) {
+      return ('已静音', false);
+    }
+    return switch (_call.phase) {
+      CallPhase.starting => ('正在连接', true),
+      CallPhase.listening => ('正在聆听', true),
+      CallPhase.hearing => ('正在聆听', true),
+      CallPhase.thinking => ('正在思考', true),
+      CallPhase.speaking => ('正在回答', false),
+      CallPhase.ended => (l10n.speechCallEnded, false),
+    };
+  }
+
+  Widget _buildClassicCallPage(
+    BuildContext context, {
+    required L10n l10n,
+    required ThemeData theme,
+    required bool ended,
+    required String heard,
+    required String reply,
+    required Object? failing,
+    required String? sessionId,
+    required CallPalette palette,
+  }) {
+    final dark = theme.brightness == Brightness.dark;
+    final bg = dark ? const Color(0xFF16181D) : const Color(0xFFFAFAFB);
+    final fg = dark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
+    final muted = dark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final disclaimerColor = dark ? const Color(0xFF6B7280) : const Color(0xFFD1D5DB);
+    final (statusText, showDots) = _classicStatus(l10n);
+    final width = MediaQuery.sizeOf(context).width;
+    final orbSize = math.min(280.0, width * 0.72);
+    final showCaptions = _classicCaptionsVisible || heard.isNotEmpty || reply.isNotEmpty || failing != null;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: CallInk(
+        dark: dark,
+        child: Scaffold(
+          backgroundColor: bg,
+          body: CallClock(
+            onTick: _tick,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // Top Bar: Left title + 通话中 mm:ss, Right tune settings icon
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 14, 16, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.title,
+                                key: const ValueKey('call-title'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: fg,
+                                  height: 1.25,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              _ClassicCallSubtitleTimer(
+                                since: _since,
+                                live: !ended && _since != null,
+                                color: muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey('call-backdrop'),
+                          tooltip: l10n.speechCallSettings,
+                          onPressed: ended
+                              ? null
+                              : () => unawaited(
+                                  showCallBackdropSheet(
+                                    context,
+                                    inCall: true,
+                                    roomVoice: _usesRoomVoice,
+                                    beforeVoice: _call.skip,
+                                  ),
+                                ),
+                          icon: Icon(Icons.tune_rounded, size: 24, color: fg.withValues(alpha: ended ? 0.35 : 0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Center translucent pearl frosted glass orb
+                  Expanded(
+                    child: Center(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (_) => setState(() => _pressed = true),
+                        onTapUp: (_) => setState(() => _pressed = false),
+                        onTapCancel: () => setState(() => _pressed = false),
+                        onTap: _call.phase == CallPhase.speaking
+                            ? () {
+                                HapticFeedback.lightImpact();
+                                _call.skip();
+                              }
+                            : null,
+                        child: AnimatedScale(
+                          scale: _pressed ? 0.94 : 1.0,
+                          duration: AppMotion.of(context, _pressed ? AppMotion.press : const Duration(milliseconds: 420)),
+                          curve: _pressed ? Curves.easeOut : Curves.elasticOut,
+                          child: CallLight(
+                            key: const ValueKey('classic-pearl-orb'),
+                            scene: _scene,
+                            palette: palette,
+                            size: orbSize,
+                            classicPearl: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Status indicator: `• • •  正在聆听`
+                  _ClassicCallStatusRow(
+                    text: statusText,
+                    dots: showDots,
+                    color: ended && _call.ended != CallEnd.hungUp ? const Color(0xFFEF4444) : muted,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Live captions (always accessible via `文` button or tapping)
+                  if (showCaptions)
+                    GestureDetector(
+                      key: const ValueKey('call-captions'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _call.turns.isEmpty ? null : _openTranscript,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (heard.isNotEmpty) HeardLine(text: heard, speaking: _call.phase == CallPhase.hearing),
+                              if (heard.isNotEmpty && (reply.isNotEmpty || failing != null)) const SizedBox(height: 10),
+                              if (failing != null)
+                                Text(
+                                  speechErrorText(l10n, failing, listening: true),
+                                  key: const ValueKey('call-error'),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFEF4444)),
+                                )
+                              else if (reply.isNotEmpty)
+                                RevealText(
+                                  key: const ValueKey('call-reply'),
+                                  text: reply,
+                                  done: _call.phase != CallPhase.speaking,
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: fg.withValues(alpha: 0.90),
+                                    height: 1.55,
+                                    fontSize: 16.5,
+                                  ),
+                                )
+                              else if (_classicCaptionsVisible)
+                                Text(
+                                  '文字字幕已开启，说话后将实时显示',
+                                  key: const ValueKey('call-caption-placeholder'),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 13.5, color: muted.withValues(alpha: 0.78)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 44),
+
+                  if (sessionId != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: CompanionAsk(sessionId: sessionId),
+                    ),
+
+                  const SizedBox(height: 36),
+
+                  // Bottom 3 floating white circular cards: Mic | Red Hangup | 文
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _ClassicCallCircleButton(
+                          key: const ValueKey('call-mute'),
+                          label: _call.muted ? l10n.speechCallUnmute : l10n.speechCallMute,
+                          active: _call.muted,
+                          onTap: ended ? null : () => _call.setMuted(!_call.muted),
+                          child: Icon(
+                            _call.muted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                            size: 27,
+                            color: _call.muted ? const Color(0xFFEF4444) : fg.withValues(alpha: 0.85),
+                          ),
+                        ),
+                        _ClassicCallCircleButton(
+                          key: const ValueKey('call-hang-up'),
+                          label: l10n.speechCallHangUp,
+                          onTap: ended ? null : _hangUp,
+                          child: const Icon(
+                            Icons.call_end_rounded,
+                            size: 29,
+                            color: Color(0xFFEF4444),
+                          ),
+                        ),
+                        _ClassicCallCircleButton(
+                          key: const ValueKey('call-transcript'),
+                          label: l10n.speechCallTranscriptHint,
+                          active: _classicCaptionsVisible,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            if (_call.turns.isNotEmpty && _classicCaptionsVisible) {
+                              _openTranscript();
+                            } else {
+                              setState(() => _classicCaptionsVisible = !_classicCaptionsVisible);
+                            }
+                          },
+                          child: Text(
+                            '文',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: _classicCaptionsVisible
+                                  ? const Color(0xFF2B62F6)
+                                  : fg.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+                  Text(
+                    '回答由 AI 生成，仅供参考',
+                    style: TextStyle(fontSize: 11.5, color: disclaimerColor),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -577,6 +871,21 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     // Light or dark as the theme is; a picture or her behind always reads as dark.
     final dark = theme.brightness == Brightness.dark || image != null || her;
     final palette = CallPalette.of(theme.colorScheme, light: !dark);
+
+    if (widget.classicDeepSeek && !her && image == null) {
+      return _buildClassicCallPage(
+        context,
+        l10n: l10n,
+        theme: theme,
+        ended: ended,
+        heard: heard,
+        reply: reply,
+        failing: failing,
+        sessionId: sessionId,
+        palette: palette,
+      );
+    }
+
     final ink = CallInk(dark: dark, child: const SizedBox());
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -601,6 +910,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
                     (_, true) => CompanionBackdrop(
                       key: const ValueKey('her'),
                       controller: _stage,
+                      mood: _teacherMood,
                       onReady: () {
                         if (!mounted) return;
                         setState(() => _stageReady = true);
@@ -954,3 +1264,200 @@ class _RoundKeyState extends State<_RoundKey> {
     );
   }
 }
+
+/// Live `通话中 00:06` subtitle under the call title (ds原始页面 screenshot 2).
+class _ClassicCallSubtitleTimer extends StatefulWidget {
+  const _ClassicCallSubtitleTimer({required this.since, required this.live, required this.color});
+
+  final DateTime? since;
+  final bool live;
+  final Color color;
+
+  @override
+  State<_ClassicCallSubtitleTimer> createState() => _ClassicCallSubtitleTimerState();
+}
+
+class _ClassicCallSubtitleTimerState extends State<_ClassicCallSubtitleTimer> {
+  Timer? _tick;
+  Duration _frozen = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  void _schedule() {
+    _tick?.cancel();
+    _tick = Timer(const Duration(seconds: 1), () {
+      if (!mounted) return;
+      if (widget.live) setState(() {});
+      _schedule();
+    });
+  }
+
+  @override
+  void didUpdateWidget(_ClassicCallSubtitleTimer old) {
+    super.didUpdateWidget(old);
+    if (old.live && !widget.live) _frozen = _elapsed();
+  }
+
+  Duration _elapsed() => widget.since == null ? Duration.zero : DateTime.now().difference(widget.since!);
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.live ? _elapsed() : _frozen;
+    final mm = d.inMinutes.toString().padLeft(2, '0');
+    final ss = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return Text(
+      '通话中 $mm:$ss',
+      style: TextStyle(
+        fontSize: 12.5,
+        color: widget.color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        height: 1.2,
+      ),
+    );
+  }
+}
+
+/// Three animated dots on the left followed by status text (`•••  正在聆听`).
+class _ClassicCallStatusRow extends StatefulWidget {
+  const _ClassicCallStatusRow({required this.text, required this.dots, required this.color});
+
+  final String text;
+  final bool dots;
+  final Color color;
+
+  @override
+  State<_ClassicCallStatusRow> createState() => _ClassicCallStatusRowState();
+}
+
+class _ClassicCallStatusRowState extends State<_ClassicCallStatusRow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduced(context)) _c.stop();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.dots) ...[
+          AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Opacity(
+                      opacity: (0.28 + 0.72 * (0.5 + 0.5 * math.sin((_c.value - i * 0.18) * math.pi * 2))).clamp(0.0, 1.0),
+                      child: Container(
+                        width: 5.5,
+                        height: 5.5,
+                        decoration: BoxDecoration(
+                          color: widget.color.withValues(alpha: 0.65),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+        Text(
+          widget.text,
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w500,
+            color: widget.color,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Floating pure-white circular call control card matching ds原始页面 screenshot 2.
+class _ClassicCallCircleButton extends StatefulWidget {
+  const _ClassicCallCircleButton({
+    super.key,
+    required this.label,
+    required this.child,
+    required this.onTap,
+    this.active = false,
+  });
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool active;
+
+  @override
+  State<_ClassicCallCircleButton> createState() => _ClassicCallCircleButtonState();
+}
+
+class _ClassicCallCircleButtonState extends State<_ClassicCallCircleButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = dark ? const Color(0xFF262932) : Colors.white;
+    return Semantics(
+      button: true,
+      enabled: widget.onTap != null,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _down ? 0.90 : 1.0,
+          duration: AppMotion.of(context, _down ? AppMotion.press : AppMotion.standard),
+          curve: _down ? Curves.easeOut : Curves.easeOutBack,
+          child: Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: fill,
+              border: widget.active
+                  ? Border.all(color: const Color(0xFF2B62F6).withValues(alpha: 0.35), width: 1.5)
+                  : null,
+              boxShadow: dark
+                  ? null
+                  : const [
+                      BoxShadow(
+                        color: Color(0x140F172A),
+                        blurRadius: 22,
+                        offset: Offset(0, 6),
+                      ),
+                    ],
+            ),
+            child: Center(child: widget.child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+

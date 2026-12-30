@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../speech/read_aloud.dart';
+import '../../../state/classic_reply_versions.dart';
 import '../../speech/speech_ui.dart';
 import '../../common/expand_reveal.dart';
 import '../../common/typing_indicator.dart';
@@ -135,16 +136,23 @@ class _AssistantMessageState extends State<AssistantMessage> {
   }
 
   /// 正文还在长、思考没变时复用同一个思考栏实例,Flutter 不会再往下走。
-  ThinkingPill _thinkingPill(String reasoning, bool active, bool streaming) {
+  ThinkingPill _thinkingPill(String reasoning, bool active, bool streaming, {int? thinkingSeconds}) {
     final pill = _thinking;
     if (pill != null &&
         pill.reasoning == reasoning &&
         pill.active == active &&
         pill.streaming == streaming &&
-        pill.growIn == _waited) {
+        pill.growIn == _waited &&
+        pill.thinkingSeconds == thinkingSeconds) {
       return pill;
     }
-    return _thinking = ThinkingPill(reasoning: reasoning, active: active, streaming: streaming, growIn: _waited);
+    return _thinking = ThinkingPill(
+      reasoning: reasoning,
+      active: active,
+      streaming: streaming,
+      growIn: _waited,
+      thinkingSeconds: thinkingSeconds,
+    );
   }
 
   /// 同一段文字只建一次 Markdown 子树:列表每 32ms 重建一次时,
@@ -185,10 +193,25 @@ class _AssistantMessageState extends State<AssistantMessage> {
 
   @override
   Widget build(BuildContext context) {
+    final classic = ClassicDeepSeekScope.of(context);
+    if (!classic) return _buildWithVersion(context, null, null);
+    return Consumer(
+      builder: (context, ref, _) {
+        final history = ref.watch(
+          classicReplyVersionsProvider.select((m) => m[widget.item.key] ?? m[widget.item.id]),
+        );
+        return _buildWithVersion(context, history, ref);
+      },
+    );
+  }
+
+  Widget _buildWithVersion(BuildContext context, ClassicVersionHistory? history, WidgetRef? ref) {
     final l10n = context.l10n;
     final item = widget.item;
-    final text = item.text.trimRight();
-    final reasoning = item.reasoning.trim();
+    final activeVersion = history != null && !item.streaming ? history.current : null;
+    final text = (activeVersion?.text ?? item.text).trimRight();
+    final reasoning = (activeVersion?.reasoning ?? item.reasoning).trim();
+    final thinkingSeconds = activeVersion?.thinkingSeconds ?? (reasoning.isNotEmpty ? 1 : null);
     final streaming = item.streaming;
 
     if (text.isEmpty && reasoning.isEmpty) {
@@ -207,11 +230,14 @@ class _AssistantMessageState extends State<AssistantMessage> {
     }
 
     final actions = widget.showActions && !streaming && text.isNotEmpty;
+    final versionKey = ref != null && ref.read(classicReplyVersionsProvider).containsKey(item.key)
+        ? item.key
+        : item.id;
     final reply = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (reasoning.isNotEmpty) ...[
-          _thinkingPill(reasoning, streaming && text.isEmpty, streaming),
+          _thinkingPill(reasoning, streaming && text.isEmpty, streaming, thinkingSeconds: thinkingSeconds),
           if (text.isNotEmpty && !_textAfterThinking) const SizedBox(height: 8),
         ],
         // Always wrapped, streaming too: the Markdown subtree keeps its place
@@ -249,6 +275,14 @@ class _AssistantMessageState extends State<AssistantMessage> {
                     regenerating: widget.regenerating,
                     onMore: () => _menu(text),
                     trailing: widget.footnote,
+                    versionIndex: history?.index,
+                    versionCount: history?.count,
+                    onPrevVersion: history != null && history.canPrev
+                        ? () => ref.read(classicReplyVersionsProvider.notifier).prev(versionKey)
+                        : null,
+                    onNextVersion: history != null && history.canNext
+                        ? () => ref.read(classicReplyVersionsProvider.notifier).next(versionKey)
+                        : null,
                   ),
                 )
               : const SizedBox.shrink(),

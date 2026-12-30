@@ -110,11 +110,18 @@ class ImageBackdrop extends StatelessWidget {
 /// the call's mood and mouth; [onFailed] falls back to the water. Uses the
 /// built-in D 老师 comic stage whenever no custom Live2D pack is active.
 class CompanionBackdrop extends ConsumerStatefulWidget {
-  const CompanionBackdrop({super.key, required this.controller, required this.onReady, required this.onFailed});
+  const CompanionBackdrop({
+    super.key,
+    required this.controller,
+    required this.onReady,
+    required this.onFailed,
+    this.mood = DTeacherMood.listening,
+  });
 
   final CompanionStageController controller;
   final VoidCallback onReady;
   final VoidCallback onFailed;
+  final DTeacherMood mood;
 
   @override
   ConsumerState<CompanionBackdrop> createState() => _CompanionBackdropState();
@@ -185,7 +192,9 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
     }
     final store = _store;
     if (store == null) {
-      return _teacher ? const IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156)) : const SizedBox.expand();
+      return _teacher
+          ? IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156, mood: widget.mood))
+          : const SizedBox.expand();
     }
     final stage = AnimatedOpacity(
       opacity: _ready ? 1 : 0,
@@ -205,7 +214,7 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156)),
+        IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156, mood: widget.mood)),
         stage,
       ],
     );

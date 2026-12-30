@@ -226,6 +226,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   bool _running = false;
   bool _needsAttention = false;
   bool _asleep = false;
+  int _teacherTapPulse = 0;
 
   /// The backlog is over her (companion_log.dart).
   bool _logOpen = false;
@@ -3841,13 +3842,24 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           ExcludeSemantics(
             child: DTeacherMidnightBackdrop(
               bottomInset: composerBottom + CompanionComposer.minimumHeight - 8,
+              mood: _ttsPending.isNotEmpty || (_running && _wordsSpoken > 0)
+                  ? DTeacherMood.speaking
+                  : (_running || _sending)
+                  ? DTeacherMood.thinking
+                  : DTeacherMood.idle,
+              tapPulse: _teacherTapPulse,
             ),
           ),
         if (showStage)
           // A finger landing on her already counts, before the stage knows
           // whether it was a tap, a pat or nothing (C452 §5.1).
           Listener(
-            onPointerDown: (_) => _acted(),
+            onPointerDown: (_) {
+              _acted();
+              if (_teacher && mounted) {
+                setState(() => _teacherTapPulse++);
+              }
+            },
             child: ExcludeSemantics(
               child:
                   widget.stageBuilder?.call(_stage, events) ??

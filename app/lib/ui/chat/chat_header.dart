@@ -62,6 +62,9 @@ class ChatHeader extends ConsumerStatefulWidget {
     this.onCall,
     this.scrolledUnder,
     this.classicDeepSeek = false,
+    this.classicShowTitle = true,
+    this.autoReadAloud = false,
+    this.onToggleAutoReadAloud,
   });
 
   final String title;
@@ -90,9 +93,20 @@ class ChatHeader extends ConsumerStatefulWidget {
   /// when nothing scrolls (new chat): no fade.
   final ValueListenable<double>? scrolledUnder;
 
-  /// Renders the flat classic official DeepSeek mobile App header: minimal menu
-  /// button on the left, centered title, and clean call / new-chat icons on the right.
+  /// Renders the flat classic official DeepSeek mobile App header: 2-bar menu
+  /// on the left, left-aligned chat title (hidden on empty new chat), and
+  /// call / auto-read-aloud / speech-bubble-plus new-chat icons on the right.
   final bool classicDeepSeek;
+
+  /// Whether to show the chat title next to the menu icon in Classic Mode
+  /// (false on empty new-chat screen, true once a conversation has started).
+  final bool classicShowTitle;
+
+  /// Whether auto-read-aloud for replies is toggled on in Classic Mode.
+  final bool autoReadAloud;
+
+  /// Toggles auto-read-aloud from the top-right speaker icon in Classic Mode.
+  final VoidCallback? onToggleAutoReadAloud;
 
   /// 顶栏的高度(不含状态栏),与二级页面的返回键栏一致。列表顶部留白按它算。
   static const barHeight = 56.0;
@@ -136,19 +150,19 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final fg = dark ? const Color(0xFFECEEF2) : const Color(0xFF1F2329);
+    final fg = dark ? const Color(0xFFECEEF2) : const Color(0xFF111827);
     final muted = dark ? const Color(0xFF6B7280) : const Color(0xFFB4B9C3);
+    final activeBlue = const Color(0xFF2B62F6);
     final surface = dark ? const Color(0xFF212327) : Colors.white;
     final top = MediaQuery.paddingOf(context).top;
     final barHeight = ChatHeader.barHeightOf(context);
     final chrome = AdaptiveChrome.maybeOf(context);
 
-    Widget iconKey({
+    Widget customKey({
       required Key key,
-      required IconData icon,
+      required Widget glyph,
       required String tooltip,
       required VoidCallback? onTap,
-      double iconSize = 22,
     }) => SizedBox.square(
       key: key,
       dimension: 44,
@@ -160,9 +174,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: Center(
-              child: Icon(icon, size: iconSize, color: onTap == null ? muted : fg),
-            ),
+            child: Center(child: glyph),
           ),
         ),
       ),
@@ -175,74 +187,72 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
         child: SizedBox(
           key: const ValueKey('chat-header-bar'),
           height: barHeight,
-          child: Stack(
-            alignment: Alignment.center,
+          child: Row(
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: HeaderLeadSlot(
-                  menu: !(chrome?.showsMenuKey ?? true)
-                      ? const SizedBox.shrink()
-                      : iconKey(
-                          key: const ValueKey('chat-menu'),
-                          icon: AppIcons.menu,
-                          tooltip: chrome?.menuTooltip ?? l10n.chatChats,
-                          onTap: widget.onOpenDrawer,
-                          iconSize: 23,
-                        ),
-                ),
+              HeaderLeadSlot(
+                menu: !(chrome?.showsMenuKey ?? true)
+                    ? const SizedBox.shrink()
+                    : customKey(
+                        key: const ValueKey('chat-menu'),
+                        tooltip: chrome?.menuTooltip ?? l10n.chatChats,
+                        onTap: widget.onOpenDrawer,
+                        glyph: _ClassicTwoBarMenuIcon(color: widget.onOpenDrawer == null ? muted : fg),
+                      ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 96),
-                child: Semantics(
-                  button: widget.onTitleTap != null,
-                  hint: widget.onTitleTap == null ? null : l10n.chatViewChatDetails,
-                  child: GestureDetector(
-                    key: const ValueKey('chat-title-pill'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onTitleTap,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                          color: fg,
+              if (widget.classicShowTitle)
+                Expanded(
+                  child: Semantics(
+                    button: widget.onTitleTap != null,
+                    hint: widget.onTitleTap == null ? null : l10n.chatViewChatDetails,
+                    child: GestureDetector(
+                      key: const ValueKey('chat-title-pill'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onTitleTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                        child: Text(
+                          widget.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17.5,
+                            fontWeight: FontWeight.w600,
+                            height: 1.25,
+                            color: fg,
+                          ),
                         ),
                       ),
                     ),
                   ),
+                )
+              else
+                const Spacer(),
+              if (widget.onCall case final onCall?)
+                customKey(
+                  key: const ValueKey('chat-call'),
+                  tooltip: l10n.speechCallTile,
+                  onTap: onCall,
+                  glyph: Icon(Icons.phone_outlined, size: 22, color: fg),
+                ),
+              customKey(
+                key: const ValueKey('chat-auto-read'),
+                tooltip: widget.autoReadAloud ? '关闭自动朗读' : '开启自动朗读',
+                onTap: widget.onToggleAutoReadAloud,
+                glyph: Icon(
+                  widget.autoReadAloud ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+                  size: 23,
+                  color: widget.autoReadAloud
+                      ? activeBlue
+                      : (widget.onToggleAutoReadAloud == null ? muted : fg),
                 ),
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.onCall case final onCall?)
-                      iconKey(
-                        key: const ValueKey('chat-call'),
-                        icon: AppIcons.call,
-                        tooltip: l10n.speechCallTile,
-                        onTap: onCall,
-                        iconSize: 20,
-                      ),
-                    iconKey(
-                      key: const ValueKey('chat-new-chat'),
-                      icon: AppIcons.newChat,
-                      tooltip: l10n.commonNewChat,
-                      onTap: widget.onNewChat,
-                      iconSize: 22,
-                    ),
-                    const DetailPanelKey(),
-                  ],
-                ),
+              customKey(
+                key: const ValueKey('chat-new-chat'),
+                tooltip: l10n.commonNewChat,
+                onTap: widget.onNewChat,
+                glyph: _ClassicBubblePlusIcon(color: widget.onNewChat == null ? fg : fg),
               ),
+              const DetailPanelKey(),
             ],
           ),
         ),
@@ -875,3 +885,93 @@ class _StatusLabel extends StatelessWidget {
     ),
   );
 }
+
+/// Official DeepSeek mobile App asymmetric two-bar drawer icon (`=`, longer top bar).
+class _ClassicTwoBarMenuIcon extends StatelessWidget {
+  const _ClassicTwoBarMenuIcon({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 22,
+    height: 22,
+    child: CustomPaint(painter: _ClassicTwoBarMenuPainter(color)),
+  );
+}
+
+class _ClassicTwoBarMenuPainter extends CustomPainter {
+  const _ClassicTwoBarMenuPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(2, size.height * 0.34), Offset(size.width - 2, size.height * 0.34), p);
+    canvas.drawLine(Offset(2, size.height * 0.68), Offset(size.width * 0.56, size.height * 0.68), p);
+  }
+
+  @override
+  bool shouldRepaint(_ClassicTwoBarMenuPainter old) => old.color != color;
+}
+
+/// Official DeepSeek mobile App new-chat speech-bubble icon with `+` inside.
+class _ClassicBubblePlusIcon extends StatelessWidget {
+  const _ClassicBubblePlusIcon({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 22,
+    height: 22,
+    child: CustomPaint(painter: _ClassicBubblePlusPainter(color)),
+  );
+}
+
+class _ClassicBubblePlusPainter extends CustomPainter {
+  const _ClassicBubblePlusPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..color = color
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    // Rounded chat bubble with subtle bottom-left tail
+    final cx = w * 0.52;
+    final cy = h * 0.48;
+    final rx = w * 0.41;
+    final ry = h * 0.38;
+    final path = Path()
+      ..moveTo(cx - rx * 0.68, cy + ry * 0.72)
+      ..lineTo(cx - rx * 0.96, cy + ry * 1.02)
+      ..lineTo(cx - rx * 0.32, cy + ry * 0.94)
+      ..cubicTo(cx + rx * 0.58, cy + ry * 1.06, cx + rx * 1.02, cy + ry * 0.52, cx + rx * 1.02, cy)
+      ..cubicTo(cx + rx * 1.02, cy - ry * 0.62, cx + rx * 0.56, cy - ry * 1.02, cx, cy - ry * 1.02)
+      ..cubicTo(cx - rx * 0.58, cy - ry * 1.02, cx - rx * 1.02, cy - ry * 0.56, cx - rx * 1.02, cy)
+      ..cubicTo(cx - rx * 1.02, cy + ry * 0.28, cx - rx * 0.88, cy + ry * 0.54, cx - rx * 0.68, cy + ry * 0.72);
+    canvas.drawPath(path, stroke);
+
+    // Centered crisp plus
+    final arm = w * 0.16;
+    canvas.drawLine(Offset(cx - arm, cy), Offset(cx + arm, cy), stroke);
+    canvas.drawLine(Offset(cx, cy - arm), Offset(cx, cy + arm), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_ClassicBubblePlusPainter old) => old.color != color;
+}
+

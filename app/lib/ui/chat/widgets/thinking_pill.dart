@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../state/classic_reply_versions.dart';
 import '../../../state/cot_translation_state.dart';
 import '../../../state/sessions_state.dart';
 import '../../common/expand_reveal.dart';
@@ -59,12 +60,16 @@ class ThinkingPill extends StatefulWidget {
     this.streaming = false,
     this.growIn = false,
     this.meta,
+    this.thinkingSeconds,
   });
 
   final String reasoning;
 
   /// Shown after the label, as a role-play shows how long it has thought.
   final Widget? meta;
+
+  /// Optional elapsed thinking seconds shown in Classic Mode (`已思考（用时 1 秒）>`).
+  final int? thinkingSeconds;
 
   /// 模型此刻还在思考(流式中且正文还没开始)。
   final bool active;
@@ -129,6 +134,48 @@ class _ThinkingPillState extends State<ThinkingPill> {
   }
 
   Widget _buildHeader(BuildContext context, String preview) {
+    if (ClassicDeepSeekScope.of(context)) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final muted = dark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+      final active = widget.active;
+      final secs = widget.thinkingSeconds ?? 1;
+      final label = active
+          ? (AppLocale.isEnglish ? 'Thinking…' : '正在思考…')
+          : (AppLocale.isEnglish ? 'Thought for ${secs}s' : '已思考（用时 $secs 秒）');
+      return Semantics(
+        button: true,
+        expanded: _expanded,
+        child: GestureDetector(
+          key: const ValueKey('classic-thinking-header'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8, top: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w400,
+                    color: muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: _expanded ? 0.25 : 0.0,
+                  duration: AppMotion.of(context, AppMotion.quick),
+                  child: Icon(Icons.chevron_right_rounded, size: 18, color: muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
