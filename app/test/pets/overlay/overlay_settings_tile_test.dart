@@ -151,9 +151,9 @@ void main() {
   });
 
   for (final (reason, says) in const [
-    ('companion_runtime_missing', '先去伙伴小屋里请一位角色'),
-    ('companion_runtime_mismatch', '角色包不完整，去伙伴小屋里重新导入'),
-    ('companion_missing_texture', '角色包不完整，去伙伴小屋里重新导入'),
+    ('companion_runtime_missing', '先去D老师里请一位角色'),
+    ('companion_runtime_mismatch', '角色包不完整，去D老师里重新导入'),
+    ('companion_missing_texture', '角色包不完整，去D老师里重新导入'),
     ('companion_storage', '这台手机暂时请不出她'),
     ('companion_some_new_code', '这台手机暂时请不出她'),
   ]) {

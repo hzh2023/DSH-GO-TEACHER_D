@@ -211,12 +211,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chat-menu')));
     await pumpFrames(tester, 12);
 
-    // Drawer exposes deepseek wordmark (not DSH), ModeKey, and 伙伴小屋 entry.
+    // Drawer exposes deepseek wordmark (not DSH), ModeKey, and D老师 entry.
     expect(find.text('deepseek'), findsOneWidget);
     expect(find.byKey(const ValueKey('mode-key')), findsOneWidget);
-    expect(find.text('伙伴小屋'), findsOneWidget);
+    expect(find.text('D老师'), findsOneWidget);
 
-    // Tap ModeKey -> opens ModeSheet with 经典模式 / 伙伴小屋 / 酒馆.
+    // Tap ModeKey -> opens ModeSheet with 经典模式 / D老师 / 酒馆.
     await tester.tap(find.byKey(const ValueKey('mode-key')));
     await pumpFrames(tester, 10);
 

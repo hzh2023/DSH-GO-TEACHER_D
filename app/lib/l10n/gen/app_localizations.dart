@@ -5417,13 +5417,13 @@ abstract class L10n {
   /// No description provided for @botsPetOverlayNoPack.
   ///
   /// In zh, this message translates to:
-  /// **'先去伙伴小屋里请一位角色'**
+  /// **'先去D老师里请一位角色'**
   String get botsPetOverlayNoPack;
 
   /// No description provided for @botsPetOverlayPackBroken.
   ///
   /// In zh, this message translates to:
-  /// **'角色包不完整，去伙伴小屋里重新导入'**
+  /// **'角色包不完整，去D老师里重新导入'**
   String get botsPetOverlayPackBroken;
 
   /// No description provided for @botsPetOverlayUnavailable.
@@ -9359,7 +9359,7 @@ abstract class L10n {
   /// No description provided for @companionPhoneSessionUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'主机找不到当前的伙伴会话，或这个会话已换了预设。请重新打开伙伴小屋。'**
+  /// **'主机找不到当前的伙伴会话，或这个会话已换了预设。请重新打开D老师。'**
   String get companionPhoneSessionUnavailable;
 
   /// No description provided for @companionPhoneToolsConflict.
@@ -9413,7 +9413,7 @@ abstract class L10n {
   /// No description provided for @companionTitle.
   ///
   /// In zh, this message translates to:
-  /// **'伙伴小屋'**
+  /// **'D老师'**
   String get companionTitle;
 
   /// No description provided for @companionEntrySubtitle.
@@ -13851,7 +13851,7 @@ abstract class L10n {
   /// No description provided for @companionDrawerRoom.
   ///
   /// In zh, this message translates to:
-  /// **'伙伴小屋'**
+  /// **'D老师'**
   String get companionDrawerRoom;
 
   /// No description provided for @companionTabRoom.
@@ -23529,7 +23529,7 @@ abstract class L10n {
   /// No description provided for @modeCompanionShort.
   ///
   /// In zh, this message translates to:
-  /// **'伙伴'**
+  /// **'D老师'**
   String get modeCompanionShort;
 
   /// No description provided for @modeTavernSubtitle.
@@ -37851,7 +37851,7 @@ abstract class L10n {
   /// No description provided for @speechReadFooter.
   ///
   /// In zh, this message translates to:
-  /// **'回复下方的朗读键、伙伴小屋和语音通话都用这个声音。'**
+  /// **'回复下方的朗读键、D老师和语音通话都用这个声音。'**
   String get speechReadFooter;
 
   /// No description provided for @speechVoiceTitle.
@@ -38433,7 +38433,7 @@ abstract class L10n {
   /// No description provided for @speechBackdropNoCompanion.
   ///
   /// In zh, this message translates to:
-  /// **'先在伙伴小屋里请ta住进来，才能把ta放进通话里。'**
+  /// **'先在D老师里请ta住进来，才能把ta放进通话里。'**
   String get speechBackdropNoCompanion;
 
   /// No description provided for @speechBackdropReplace.
@@ -43377,7 +43377,7 @@ abstract class L10n {
   /// No description provided for @tavernLive2dNoRuntime.
   ///
   /// In zh, this message translates to:
-  /// **'手机上还没有 Live2D 运行库：先在伙伴小屋装一个形象，或者导入完整的素材包。'**
+  /// **'手机上还没有 Live2D 运行库：先在D老师装一个形象，或者导入完整的素材包。'**
   String get tavernLive2dNoRuntime;
 
   /// No description provided for @tavernTextSize.
@@ -48777,7 +48777,7 @@ abstract class L10n {
   /// No description provided for @usageStatsFooter.
   ///
   /// In zh, this message translates to:
-  /// **'这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
+  /// **'这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、D老师、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
   String get usageStatsFooter;
 
   /// No description provided for @usageNoticeBody.
@@ -49923,7 +49923,7 @@ abstract class L10n {
   /// No description provided for @viewTipCompanion.
   ///
   /// In zh, this message translates to:
-  /// **'「伙伴小屋」藏在切换主机的面板里'**
+  /// **'「D老师」藏在切换主机的面板里'**
   String get viewTipCompanion;
 
   /// No description provided for @viewTipAnswerInline.
@@ -52353,7 +52353,7 @@ abstract class L10n {
   /// No description provided for @workshopInstallDoneCompanion.
   ///
   /// In zh, this message translates to:
-  /// **'装好了，到伙伴小屋就能见到她。'**
+  /// **'装好了，到D老师就能见到她。'**
   String get workshopInstallDoneCompanion;
 
   /// No description provided for @workshopInstallDoneRefreshIssue.
@@ -52497,13 +52497,13 @@ abstract class L10n {
   /// No description provided for @workshopErrorRuntimeMissing.
   ///
   /// In zh, this message translates to:
-  /// **'要先在伙伴小屋里请过一位角色，才能装别的伙伴。'**
+  /// **'要先在D老师里请过一位角色，才能装别的伙伴。'**
   String get workshopErrorRuntimeMissing;
 
   /// No description provided for @workshopErrorReadersBusy.
   ///
   /// In zh, this message translates to:
-  /// **'她正在用着，先离开伙伴小屋或关掉悬浮窗再试。'**
+  /// **'她正在用着，先离开D老师或关掉悬浮窗再试。'**
   String get workshopErrorReadersBusy;
 
   /// No description provided for @workshopErrorInstallRecord.
@@ -53505,7 +53505,7 @@ abstract class L10n {
   /// No description provided for @workshopPublishNoCompanion.
   ///
   /// In zh, this message translates to:
-  /// **'本机还没有伙伴，先到伙伴小屋请一位。'**
+  /// **'本机还没有伙伴，先到D老师请一位。'**
   String get workshopPublishNoCompanion;
 
   /// No description provided for @workshopPublishSectionSource.

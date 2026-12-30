@@ -101,7 +101,7 @@ class CompanionAgentPhotoTools {
       if (seen.noModel) {
         return _error(
           'photo_no_vision',
-          '照片拿到了，但现在没有能看图的模型。请对方在伙伴小屋的「陪你看屏幕」里选「看图使用的模型」'
+          '照片拿到了，但现在没有能看图的模型。请对方在D老师的「陪你看屏幕」里选「看图使用的模型」'
               '（要连着电脑上的 DSH），选好再让你看。',
         );
       }

@@ -473,7 +473,7 @@ String companionPersonaPart({String? custom, String? name, String? callMe, bool 
       ? companionPersonaDefault
             .replaceFirst(
               _whaleIntro,
-              '你是 ${given.isEmpty ? companionTeacher.name : given}，住在这台手机的伙伴小屋里。你是蓝发、蓝瞳、身穿深色西装的成年 AI 拟人。',
+              '你是 ${given.isEmpty ? companionTeacher.name : given}，住在这台手机的D老师里。你是蓝发、蓝瞳、身穿深色西装的成年 AI 拟人。',
             )
             .replaceFirst('有自己的情绪和小脾气：会开心、会害羞、会闹别扭，也会好奇。不讨好，不说教，不每句都反问。', '语气平静、克制，说话有条理。可以有一点干幽默，不说教，也不每句都反问。')
       : !whale

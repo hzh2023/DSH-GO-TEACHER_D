@@ -2918,10 +2918,10 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get botsPetOverlayNoPack => '先去伙伴小屋里请一位角色';
+  String get botsPetOverlayNoPack => '先去D老师里请一位角色';
 
   @override
-  String get botsPetOverlayPackBroken => '角色包不完整，去伙伴小屋里重新导入';
+  String get botsPetOverlayPackBroken => '角色包不完整，去D老师里重新导入';
 
   @override
   String get botsPetOverlayUnavailable => '这台手机暂时请不出ta';
@@ -5067,7 +5067,7 @@ class L10nZh extends L10n {
   String get companionPhoneConnectionReplaced => '另一条手机连接已接手这个会话。请回到当前伙伴会话后再试。';
 
   @override
-  String get companionPhoneSessionUnavailable => '主机找不到当前的伙伴会话，或这个会话已换了预设。请重新打开伙伴小屋。';
+  String get companionPhoneSessionUnavailable => '主机找不到当前的伙伴会话，或这个会话已换了预设。请重新打开D老师。';
 
   @override
   String get companionPhoneToolsConflict => '主机没有接入这次手机工具连接。请重新打开当前伙伴会话后再试。';
@@ -5096,7 +5096,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get companionTitle => '伙伴小屋';
+  String get companionTitle => 'D老师';
 
   @override
   String get companionEntrySubtitle => '和ta待一会儿';
@@ -7447,7 +7447,7 @@ class L10nZh extends L10n {
   String get companionDrawerHere => 'ta一直在';
 
   @override
-  String get companionDrawerRoom => '伙伴小屋';
+  String get companionDrawerRoom => 'D老师';
 
   @override
   String get companionTabRoom => '小屋';
@@ -12664,7 +12664,7 @@ class L10nZh extends L10n {
   String get modeWorkSubtitle => '原版 DeepSeek 对话体验';
 
   @override
-  String get modeCompanionShort => '伙伴';
+  String get modeCompanionShort => 'D老师';
 
   @override
   String get modeTavernSubtitle => '导入角色卡，开始一段故事';
@@ -20588,7 +20588,7 @@ class L10nZh extends L10n {
   String get speechReadSection => '朗读';
 
   @override
-  String get speechReadFooter => '回复下方的朗读键、伙伴小屋和语音通话都用这个声音。';
+  String get speechReadFooter => '回复下方的朗读键、D老师和语音通话都用这个声音。';
 
   @override
   String get speechVoiceTitle => '朗读的声音';
@@ -20889,7 +20889,7 @@ class L10nZh extends L10n {
   String get speechBackdropHintChange => '再点一次「我的图片」可以换一张。选伙伴时，ta会跟着声音说话。';
 
   @override
-  String get speechBackdropNoCompanion => '先在伙伴小屋里请ta住进来，才能把ta放进通话里。';
+  String get speechBackdropNoCompanion => '先在D老师里请ta住进来，才能把ta放进通话里。';
 
   @override
   String get speechBackdropReplace => '换一张图';
@@ -23573,7 +23573,7 @@ class L10nZh extends L10n {
   String get tavernLive2dRemove => '去掉 Live2D 形象';
 
   @override
-  String get tavernLive2dNoRuntime => '手机上还没有 Live2D 运行库：先在伙伴小屋装一个形象，或者导入完整的素材包。';
+  String get tavernLive2dNoRuntime => '手机上还没有 Live2D 运行库：先在D老师装一个形象，或者导入完整的素材包。';
 
   @override
   String get tavernTextSize => '正文字号';
@@ -26571,7 +26571,7 @@ class L10nZh extends L10n {
 
   @override
   String get usageStatsFooter =>
-      '这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
+      '这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、D老师、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
 
   @override
   String get usageNoticeBody => '不含对话和个人信息，可随时关闭';
@@ -27280,7 +27280,7 @@ class L10nZh extends L10n {
   String get viewTipCopyPath => '改动卡里长按某个文件，可以复制它的路径';
 
   @override
-  String get viewTipCompanion => '「伙伴小屋」藏在切换主机的面板里';
+  String get viewTipCompanion => '「D老师」藏在切换主机的面板里';
 
   @override
   String get viewTipAnswerInline => 'AI 向你提问时，直接在输入框里打字就是回答';
@@ -28656,7 +28656,7 @@ class L10nZh extends L10n {
   String get workshopInstallDonePet => '装好了，到宠物页就能换上它。';
 
   @override
-  String get workshopInstallDoneCompanion => '装好了，到伙伴小屋就能见到她。';
+  String get workshopInstallDoneCompanion => '装好了，到D老师就能见到她。';
 
   @override
   String get workshopInstallDoneRefreshIssue => '装好了，但列表没能刷新，重新进来就能看到。';
@@ -28730,10 +28730,10 @@ class L10nZh extends L10n {
   String get workshopErrorDowngrade => '本机装的版本更新，不会换成旧的。';
 
   @override
-  String get workshopErrorRuntimeMissing => '要先在伙伴小屋里请过一位角色，才能装别的伙伴。';
+  String get workshopErrorRuntimeMissing => '要先在D老师里请过一位角色，才能装别的伙伴。';
 
   @override
-  String get workshopErrorReadersBusy => '她正在用着，先离开伙伴小屋或关掉悬浮窗再试。';
+  String get workshopErrorReadersBusy => '她正在用着，先离开D老师或关掉悬浮窗再试。';
 
   @override
   String get workshopErrorInstallRecord => '本机的安装记录对不上，没有动它。';
@@ -29252,7 +29252,7 @@ class L10nZh extends L10n {
   String get workshopPublishCompanionIssue => '没能读出本机的伙伴。';
 
   @override
-  String get workshopPublishNoCompanion => '本机还没有伙伴，先到伙伴小屋请一位。';
+  String get workshopPublishNoCompanion => '本机还没有伙伴，先到D老师请一位。';
 
   @override
   String get workshopPublishSectionSource => '投稿内容';

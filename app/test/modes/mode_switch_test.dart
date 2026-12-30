@@ -73,7 +73,7 @@ void main() {
     expect(find.text('经典模式'), findsOneWidget);
     expect(find.text('经典'), findsOneWidget);
     expect(find.textContaining('DSH'), findsNothing);
-    expect(find.text('伙伴小屋'), findsOneWidget);
+    expect(find.text('D老师'), findsWidgets);
     expect(find.text('酒馆'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));

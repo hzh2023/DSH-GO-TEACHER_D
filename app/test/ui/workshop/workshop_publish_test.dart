@@ -518,7 +518,7 @@ void main() {
       final world = _World()..issues = {'companion': const WorkshopException('workshop_companion_unavailable')};
       await _open(tester, world);
 
-      expect(find.text('本机还没有伙伴，先到伙伴小屋请一位。'), findsOneWidget);
+      expect(find.text('本机还没有伙伴，先到D老师请一位。'), findsOneWidget);
       _expectWords(tester);
     });
 
