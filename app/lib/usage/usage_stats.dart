@@ -31,7 +31,7 @@ export 'usage_ledger.dart' show UsageCount;
 export 'usage_v4_ledger.dart' show UsageTokenSource, UsageOperation, UsageOutcome;
 
 class UsageStatsState {
-  const UsageStatsState({this.loaded = false, this.enabled = true, this.noticed = false, this.v4Noticed = false});
+  const UsageStatsState({this.loaded = false, this.enabled = false, this.noticed = true, this.v4Noticed = true});
 
   final bool loaded;
 
@@ -135,8 +135,12 @@ class UsageStatsController extends Notifier<UsageStatsState> {
 
   @override
   UsageStatsState build() {
+    if (!UsageBuild.active) {
+      _loaded = Future.value();
+      return const UsageStatsState(loaded: true, enabled: false, noticed: true, v4Noticed: true);
+    }
     _loaded = _load();
-    if (UsageBuild.active) _watch();
+    _watch();
     return const UsageStatsState();
   }
 
