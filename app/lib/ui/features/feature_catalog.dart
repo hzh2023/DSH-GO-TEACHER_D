@@ -324,21 +324,6 @@ final featureSections = <FeatureSection>[
   ]),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
     FeatureItem.localized(
-      id: 'forum',
-      title: (l10n) => l10n.catalogForum,
-      summary: (l10n) => l10n.catalogForumSummary,
-      icon: AppIcons.forum,
-      native: (_) => const ForumHomePage(),
-    ),
-    FeatureItem.localized(
-      id: 'community',
-      title: (l10n) => l10n.catalogCommunity,
-      summary: (l10n) => l10n.catalogCommunitySummary,
-      icon: AppIcons.community,
-      tile: FeatureKind.community,
-      native: (_) => communityPage(),
-    ),
-    FeatureItem.localized(
       id: 'ds-bot',
       title: (_) => 'DS Bot',
       summary: (l10n) => l10n.catalogBotSummary,
@@ -373,13 +358,6 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.workspace,
       tile: FeatureKind.workspace,
       native: (_) => const WorkspacesPage(),
-    ),
-    FeatureItem.localized(
-      id: 'web',
-      title: (l10n) => l10n.commonWeb,
-      summary: (l10n) => l10n.catalogWebSummary,
-      icon: AppIcons.webApp,
-      web: const DshWebTarget(),
     ),
   ]),
   // The same pages as in 设置 (one home, one name), for people who look

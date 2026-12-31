@@ -171,6 +171,6 @@ String pluginShareText(MarketEntry entry, {String? webLink}) {
       entry.listing == null ? plugin.name : plugin.latest.installTarget(plugin.name).spec,
     ),
     ?page,
-    appL10n.viewSharePhoneInstall(dshGoProjectUrl),
+    if (dshGoProjectUrl.isNotEmpty) appL10n.viewSharePhoneInstall(dshGoProjectUrl),
   ].join('\n');
 }

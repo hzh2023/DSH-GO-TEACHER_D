@@ -7,15 +7,10 @@ import '../../remote/ssh/ssh_link.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/plugins_state.dart' show installedPluginsProvider;
 import '../../state/read_list_identity.dart';
 import '../../state/remote_web_state.dart';
-import '../../state/settings_state.dart';
-import '../../state/ui_mode_state.dart';
-import '../remote/remote_web/remote_web_page.dart';
-import 'local_web_screen.dart';
+import 'local_web_screen.dart' show localWebUri;
 import 'web_target.dart';
-import 'web_view_page.dart';
 
 /// Where the active host's DSH Web can be opened from.
 sealed class DshWebAccess {
@@ -113,45 +108,5 @@ void openDshWeb(BuildContext context, WidgetRef ref, {DshWebTarget target = cons
     scope.onOpen(target);
     return;
   }
-  // A plugin's entry id is no name its card has: name its bundle.
-  if (target.pluginItem.isNotEmpty) target = target.withPluginNames(ref.read(installedPluginsProvider).value);
-  if (ref.read(uiModeProvider).web) {
-    ref.read(webOpenProvider.notifier).request(target);
-    return;
-  }
-  final Widget page;
-  switch (ref.read(dshWebAccessProvider)) {
-    case LocalDshWeb():
-      page = LocalWebScreen(target: target);
-    case SshDshWeb(:final url, :final hostName):
-      page = WebViewPage(
-        url: url,
-        title: context.l10n.webTitle,
-        subtitle: hostName,
-        externalDisabledReason: context.l10n.webSshAppOnly,
-        // Android suspends the page in the background and its socket drops.
-        reloadAfterBackground: const Duration(seconds: 60),
-        dshWeb: true,
-        phoneLayout: ref.read(settingsProvider).webPhoneLayout,
-        openTarget: target,
-      );
-    case RelayDshWeb(:final carrier, :final session):
-      // One page at a time: a second tap while it is up adds nothing (a
-      // second open would revoke the first page's lease).
-      if (_relayWebRoute?.isActive ?? false) return;
-      final route = MaterialPageRoute<void>(
-        builder: (_) => RemoteWebPage(carrier: carrier, session: session),
-      );
-      _relayWebRoute = route;
-      Navigator.of(context).push(route);
-      return;
-    case NoDshWeb(:final reason):
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(reason)));
-      return;
-  }
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  // D老师 intentionally does not jump into upstream DSH Web.
 }
-
-/// The last pushed [RemoteWebPage]'s route: no longer active once popped or
-/// its navigator is gone.
-Route<void>? _relayWebRoute;

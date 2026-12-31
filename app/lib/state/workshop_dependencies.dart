@@ -18,10 +18,9 @@ import '../workshop/workshop_repository.dart';
 import 'app_info.dart';
 import 'appearance_state.dart';
 
-/// Our own deployment unless the build names another; an empty value builds
-/// without a Workshop. Never an implicit third-party host.
+/// Disabled by default so D老师 never jumps to upstream DSHG Workshop (go.dshtui.com).
 final workshopOriginProvider = Provider<Uri?>((ref) {
-  const configured = String.fromEnvironment('DSH_WORKSHOP_ORIGIN', defaultValue: 'https://go.dshtui.com');
+  const configured = String.fromEnvironment('DSH_WORKSHOP_ORIGIN', defaultValue: '');
   if (configured.isEmpty) return null;
   final parsed = Uri.tryParse(configured);
   if (parsed == null) workshopInvalid('workshop_untrusted_origin');

@@ -9,7 +9,6 @@ import '../../remote/relay/relay_backend.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/account_api.dart' show AccountProfile;
-import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../account/account_widgets.dart' show AccountAvatar;
@@ -21,13 +20,11 @@ import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../web/web_view_page.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
 import 'link_progress.dart';
 import 'network_details_sheet.dart';
 import 'pairing_page.dart';
-import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
 import 'session_backup_page.dart';
@@ -58,22 +55,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(ref.read(relayAccountProvider.notifier).refresh());
     });
-  }
-
-  void _openConsole() {
-    final l10n = context.l10n;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WebViewPage(
-          url: Uri.parse(AppInfo.remoteConsole),
-          title: l10n.remoteConsole,
-          subtitle: 'dsh.r2049.cn',
-          allowOpenExternal: true,
-          // Android suspends the page in the background and its connection drops.
-          reloadAfterBackground: const Duration(seconds: 60),
-        ),
-      ),
-    );
   }
 
   Future<void> _use(HostRef host) async {
@@ -206,13 +187,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               spot: Spots.remoteSessionBackup,
               onTap: () => push(const SessionBackupPage()),
             ),
-            SettingsTile(
-              icon: AppIcons.webConsole,
-              tinted: false,
-              title: l10n.remoteWebConsole,
-              subtitle: l10n.remoteWebConsoleProvider,
-              onTap: _openConsole,
-            ),
           ],
         ),
       ],
@@ -234,14 +208,10 @@ class _AccountCard extends ConsumerWidget {
     if (user == null) {
       // Known before the stored sign-in has been read.
       final available = ref.watch(relayBackendProvider).available;
-      final server = account.server;
       return SettingsSection(
         title: 'DSH Remote',
-        // The credit's link takes taps in the margin below it, so it carries it.
-        margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
-        footer: available
-            ? RelayCredit(server: server.isEmpty || server == 'dsh.r2049.cn' ? null : server)
-            : Text(l10n.remoteUnavailable),
+        margin: kSettingsGroupMargin,
+        footer: available ? null : Text(l10n.remoteUnavailable),
         children: [_LoginCard(account: account, available: available, loading: async.isLoading && !async.hasValue)],
       );
     }
