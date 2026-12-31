@@ -12,6 +12,7 @@
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ import 'package:flutter/services.dart';
 /// Expressive animation state for D 老师's native deep-sea stage.
 enum DTeacherMood { idle, listening, speaking, thinking }
 
-/// Decoded ui.Image cache shared across all DTeacherMidnightBackdrop instances.
+/// Decoded and pre-graded ui.Image cache shared across all DTeacherMidnightBackdrop instances.
 class _DTeacherAssets {
   _DTeacherAssets({
     required this.bg,
@@ -57,6 +58,96 @@ class _DTeacherAssets {
     }
   }
 
+  /// Bakes the cool midnight underwater bounce light and lower suit hem fade
+  /// into the portrait texture once, eliminating per-frame offscreen saveLayer().
+  static ui.Image? _bakePortrait(ui.Image? raw) {
+    if (raw == null) return null;
+    try {
+      final w = raw.width.toDouble();
+      final h = raw.height.toDouble();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
+      final full = Rect.fromLTWH(0, 0, w, h);
+      canvas.drawImage(raw, Offset.zero, Paint()..filterQuality = FilterQuality.high);
+      canvas.drawRect(
+        full,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0x3D14448A),
+              Color(0x520A224E),
+              Color(0x9E040F26),
+            ],
+            stops: [0.0, 0.56, 1.0],
+          ).createShader(full),
+      );
+      final hemRect = Rect.fromLTWH(0, h * 0.78, w, h * 0.22);
+      canvas.drawRect(
+        hemRect,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x00041026), Color(0xBC040E22)],
+          ).createShader(hemRect),
+      );
+      final picture = recorder.endRecording();
+      final baked = picture.toImageSync(raw.width, raw.height);
+      picture.dispose();
+      raw.dispose();
+      return baked;
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  /// Bakes the midnight underwater tint + caustic sheen onto the whale tail
+  /// texture once, eliminating the per-frame tail saveLayer().
+  static ui.Image? _bakeTail(ui.Image? raw) {
+    if (raw == null) return null;
+    try {
+      final w = raw.width.toDouble();
+      final h = raw.height.toDouble();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
+      final full = Rect.fromLTWH(0, 0, w, h);
+      canvas.drawImage(raw, Offset.zero, Paint()..filterQuality = FilterQuality.high);
+      canvas.drawRect(
+        full,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..color = const Color(0x5A061636),
+      );
+      canvas.drawRect(
+        full,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..shader = const LinearGradient(
+            begin: Alignment(-0.7, -0.9),
+            end: Alignment(0.9, 0.9),
+            colors: [
+              Color(0x369CE8FF),
+              Color(0x0A7DD3FC),
+              Color(0x2693E0FF),
+              Color(0x3D081C42),
+            ],
+            stops: [0.0, 0.45, 0.75, 1.0],
+          ).createShader(full),
+      );
+      final picture = recorder.endRecording();
+      final baked = picture.toImageSync(raw.width, raw.height);
+      picture.dispose();
+      raw.dispose();
+      return baked;
+    } catch (_) {
+      return raw;
+    }
+  }
+
   static Future<_DTeacherAssets> _decodeAll() async {
     final results = await Future.wait([
       _decodeAsset('assets/companion/deepsea-midnight-bg.webp'),
@@ -66,9 +157,9 @@ class _DTeacherAssets {
     ]);
     final loaded = _DTeacherAssets(
       bg: results[0],
-      portrait: results[1],
+      portrait: _bakePortrait(results[1]),
       rim: results[2],
-      tail: results[3],
+      tail: _bakeTail(results[3]),
     );
     _cached = loaded;
     return loaded;
@@ -144,6 +235,8 @@ class _DTeacherMidnightBackdropState extends State<DTeacherMidnightBackdrop>
   Offset _lastFlukeTip = const Offset(290, 520);
   final List<_TrailBubble> _trailBubbles = [];
   final math.Random _rng = math.Random(42);
+  final Float64List _tailXs = Float64List(_DTeacherCinemaPainter._tailSlices + 1);
+  final Float64List _tailYs = Float64List(_DTeacherCinemaPainter._tailSlices + 1);
 
   bool get _shouldRun => widget.animate && !widget.compact;
 
@@ -304,7 +397,7 @@ class _DTeacherCinemaPainter extends CustomPainter {
   final bool active;
   final DTeacherMood mood;
 
-  static const _tailSlices = 80;
+  static const _tailSlices = 36;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -519,8 +612,8 @@ class _DTeacherCinemaPainter extends CustomPainter {
     final rootY = baseBottomY - portraitH * 0.30 + bobY * 0.75;
 
     final omega = t * moodSpd * 1.58;
-    final xs = List<double>.filled(n + 1, 0);
-    final ys = List<double>.filled(n + 1, 0);
+    final xs = state._tailXs;
+    final ys = state._tailYs;
     var cx = rootX;
     var cy = rootY;
     xs[0] = cx;
@@ -541,21 +634,15 @@ class _DTeacherCinemaPainter extends CustomPainter {
       ys[i] = cy;
     }
 
-    state._lastFlukeTip = Offset(xs[n - 6], ys[n - 6]);
+    final tipIdx = math.max(1, n - 3);
+    state._lastFlukeTip = Offset(xs[tipIdx], ys[tipIdx]);
 
     final srcW = tailImg.width.toDouble();
     final srcH = tailImg.height.toDouble();
     final sliceSrcW = srcW / n;
     final dstH = (portraitW / 674.0) * srcH * 0.50;
 
-    final layerBounds = Rect.fromLTWH(
-      math.max(0.0, rootX - dstH),
-      math.max(0.0, rootY - totalLen - dstH),
-      math.min(w, totalLen + dstH * 2.2),
-      math.min(h, totalLen + dstH * 2.2),
-    );
-
-    canvas.saveLayer(layerBounds, Paint());
+    // Tail texture is pre-graded once at load time: draw slices directly with zero saveLayer.
     final slicePaint = Paint()..filterQuality = FilterQuality.medium;
     for (var i = 0; i < n; i++) {
       final mx = (xs[i] + xs[i + 1]) * 0.5;
@@ -573,43 +660,18 @@ class _DTeacherCinemaPainter extends CustomPainter {
       final srcRect = Rect.fromLTWH(
         i * sliceSrcW,
         0,
-        math.min(srcW - i * sliceSrcW, sliceSrcW + 1.0),
+        math.min(srcW - i * sliceSrcW, sliceSrcW + 1.2),
         srcH,
       );
       final dstRect = Rect.fromLTWH(
-        -segLen * 0.5 - 0.55,
+        -segLen * 0.5 - 0.75,
         -dstH * 0.5 * flukeFlare,
-        segLen + 1.25,
+        segLen + 1.6,
         dstH * flukeFlare,
       );
       canvas.drawImageRect(tailImg, srcRect, dstRect, slicePaint);
       canvas.restore();
     }
-
-    // Midnight underwater color integration + shimmering caustic sheen clipped strictly to tail alpha
-    canvas.drawRect(
-      layerBounds,
-      Paint()
-        ..blendMode = BlendMode.srcATop
-        ..color = const Color(0x5A061636),
-    );
-    canvas.drawRect(
-      layerBounds,
-      Paint()
-        ..blendMode = BlendMode.srcATop
-        ..shader = LinearGradient(
-          begin: Alignment(-0.8 + math.sin(t * 0.9) * 0.35, -0.9),
-          end: const Alignment(0.9, 0.9),
-          colors: const [
-            Color(0x369CE8FF),
-            Color(0x0A7DD3FC),
-            Color(0x2693E0FF),
-            Color(0x3D081C42),
-          ],
-          stops: const [0.0, 0.45, 0.75, 1.0],
-        ).createShader(layerBounds),
-    );
-    canvas.restore();
   }
 
   void _paintZiwuuCharacter(
@@ -636,43 +698,25 @@ class _DTeacherCinemaPainter extends CustomPainter {
     final charRect = Rect.fromLTWH(-targetW * 0.5, -targetH, targetW, targetH);
     final srcRect = Rect.fromLTWH(0, 0, pImg.width.toDouble(), pImg.height.toDouble());
 
-    // Isolate character so Satsuei lighting & caustics clip strictly to ziwuu alpha
-    canvas.saveLayer(charRect.inflate(4), Paint());
-    canvas.drawImageRect(pImg, srcRect, charRect, Paint()..filterQuality = FilterQuality.high);
+    // Pre-graded ziwuu portrait drawn directly with zero per-frame saveLayer.
+    canvas.drawImageRect(pImg, srcRect, charRect, Paint()..filterQuality = FilterQuality.medium);
 
-    // 1) Cool midnight underwater ambient bounce light
-    canvas.drawRect(
-      charRect,
-      Paint()
-        ..blendMode = BlendMode.srcATop
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0x3D14448A),
-            Color(0x520A224E),
-            Color(0x9E040F26),
-          ],
-          stops: [0.0, 0.56, 1.0],
-        ).createShader(charRect),
-    );
-
-    // 2) 3 Animated underwater caustic light dapples drifting gently over hair & suit
+    // Subtle underwater caustic light dapples drifting gently over hair & suit (no saveLayer).
     if (!compact) {
-      for (var k = 0; k < 3; k++) {
-        final cx = charRect.left + targetW * (0.28 + k * 0.24) + math.sin(t * (0.65 + k * 0.22) + k * 2.1) * (targetW * 0.07);
-        final cy = charRect.top + targetH * (0.14 + k * 0.24) + math.cos(t * 0.5 + k) * (targetH * 0.025);
-        final rad = targetW * (0.24 + k * 0.055);
+      for (var k = 0; k < 2; k++) {
+        final cx = charRect.left + targetW * (0.32 + k * 0.34) + math.sin(t * (0.65 + k * 0.25) + k * 2.1) * (targetW * 0.06);
+        final cy = charRect.top + targetH * (0.18 + k * 0.26) + math.cos(t * 0.5 + k) * (targetH * 0.025);
+        final rad = targetW * (0.22 + k * 0.05);
         final cr = Rect.fromCircle(center: Offset(cx, cy), radius: rad);
         canvas.drawCircle(
           Offset(cx, cy),
           rad,
           Paint()
-            ..blendMode = BlendMode.srcATop
+            ..blendMode = BlendMode.screen
             ..shader = const RadialGradient(
               colors: [
-                Color(0x20AAF2FF),
-                Color(0x0D69D0FF),
+                Color(0x16AAF2FF),
+                Color(0x0869D0FF),
                 Color(0x0069D0FF),
               ],
               stops: [0.0, 0.5, 1.0],
@@ -681,20 +725,7 @@ class _DTeacherCinemaPainter extends CustomPainter {
       }
     }
 
-    // 3) Smooth lower suit hem fade into the midnight water
-    final hemRect = Rect.fromLTWH(charRect.left, charRect.top + targetH * 0.78, targetW, targetH * 0.22);
-    canvas.drawRect(
-      hemRect,
-      Paint()
-        ..blendMode = BlendMode.srcATop
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x00041026), Color(0xBC040E22)],
-        ).createShader(hemRect),
-    );
-
-    // 4) Exact silhouette-hugging cyan underwater rim light
+    // Exact silhouette-hugging cyan underwater rim light
     final rimImg = assets.rim;
     if (rimImg != null) {
       final rimAlpha = (0.58 * (0.88 + 0.12 * math.sin(t * 1.6))).clamp(0.0, 1.0);
@@ -710,10 +741,9 @@ class _DTeacherCinemaPainter extends CustomPainter {
       );
     }
 
-    canvas.restore(); // end character layer
     canvas.restore(); // end character transform
 
-    // 5) Crisp vector anime tap reaction "!" cue floating beside head
+    // Crisp vector anime tap reaction "!" cue floating beside head (soft radial halo, zero MaskFilter.blur)
     final cuePhase = (t - state._cueAt) / 0.84;
     if (active && cuePhase >= 0.0 && cuePhase <= 1.0) {
       final alpha = (cuePhase < 0.2
@@ -728,9 +758,19 @@ class _DTeacherCinemaPainter extends CustomPainter {
         baseBottomY - targetH * 0.78 - cuePhase * 16.0,
       );
       canvas.rotate(-0.20);
-      final glow = Paint()
-        ..color = const Color(0xFF38BDF8).withValues(alpha: alpha * 0.55)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+      final haloRect = Rect.fromCircle(center: const Offset(0, -6), radius: 18);
+      canvas.drawCircle(
+        const Offset(0, -6),
+        18,
+        Paint()
+          ..blendMode = BlendMode.screen
+          ..shader = RadialGradient(
+            colors: [
+              const Color(0xFF38BDF8).withValues(alpha: alpha * 0.48),
+              const Color(0xFF38BDF8).withValues(alpha: 0.0),
+            ],
+          ).createShader(haloRect),
+      );
       final fill = Paint()..color = const Color(0xFFE6F7FF).withValues(alpha: alpha);
       final stem = Path()
         ..moveTo(-3.4, -18)
@@ -738,8 +778,6 @@ class _DTeacherCinemaPainter extends CustomPainter {
         ..lineTo(2.0, -2)
         ..lineTo(-2.0, -2)
         ..close();
-      canvas.drawPath(stem, glow);
-      canvas.drawCircle(const Offset(0, 5.5), 3.4, glow);
       canvas.drawPath(stem, fill);
       canvas.drawCircle(const Offset(0, 5.5), 2.8, fill);
       canvas.restore();
@@ -760,8 +798,8 @@ class _DTeacherCinemaPainter extends CustomPainter {
       canvas.drawCircle(Offset(b.x - b.r * 0.32, b.y - b.r * 0.32), b.r * 0.28, fill);
     }
 
-    // 12 soft-focus luminous foreground bokeh droplets
-    for (var i = 0; i < 12; i++) {
+    // 8 soft-focus luminous foreground bokeh droplets
+    for (var i = 0; i < 8; i++) {
       final u = ((i * 131 + 30) % 720) / 720.0;
       final speed = 0.008 + (i % 3) * 0.003;
       var v = (((i * 173 + 80) % 1280) / 1280.0 - t * speed) % 1.0;

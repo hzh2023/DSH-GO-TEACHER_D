@@ -20355,13 +20355,13 @@ abstract class L10n {
   /// No description provided for @hubAbout.
   ///
   /// In zh, this message translates to:
-  /// **'关于 DSH Go'**
+  /// **'关于 D老师'**
   String get hubAbout;
 
   /// No description provided for @hubAboutAuthor.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 原作者'**
+  /// **'上游原版作者'**
   String get hubAboutAuthor;
 
   /// No description provided for @hubAboutBilibili.

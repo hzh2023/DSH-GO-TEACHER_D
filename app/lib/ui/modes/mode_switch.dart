@@ -15,10 +15,10 @@ import '../../state/app_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../companion/companion_page.dart';
+import '../companion/d_teacher_midnight_backdrop.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../tavern/tavern_home_page.dart';
-import '../fx/waves/distortion_wave.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
@@ -31,29 +31,35 @@ Widget appModePage(AppMode mode) => switch (mode) {
 
 const _modeRoutePrefix = 'mode:';
 
-/// Shows [mode]: back to the home, then that mode's page carried in over it on a
-/// soft wave of the theme's colour (Libraries.dev Distortion waves).
+/// Shows [mode]: back to the home, then transitions smoothly into the chosen mode.
 void openAppMode(BuildContext context, AppMode mode) {
+  if (mode == AppMode.companion) {
+    unawaited(DTeacherMidnightBackdrop.precacheAssets());
+  }
   final navigator = Navigator.of(context);
-  final closing = navigator.canPop();
   navigator.popUntil((route) => route.isFirst);
   if (mode == AppMode.work) return;
-  // The wave pictures the page under it as it starts: let the sheet and any page leave first.
-  final settle = closing ? AppMotion.of(context, AppMotion.emphasized) : Duration.zero;
+  final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations == true;
   unawaited(
-    Future<void>.delayed(settle, () {
-      if (!navigator.mounted) return;
-      unawaited(
-        navigator.push(
-          DistortionWaveRoute<void>(
-            settings: RouteSettings(name: '$_modeRoutePrefix${mode.name}'),
-            // Quieter colour fringes than the author's 0.78: the words behind the front stay legible.
-            style: DistortionWaveStyle.vertical.copyWith(aberration: 0.35),
-            builder: (_) => appModePage(mode),
-          ),
-        ),
-      );
-    }),
+    navigator.push(
+      PageRouteBuilder<void>(
+        settings: RouteSettings(name: '$_modeRoutePrefix${mode.name}'),
+        transitionDuration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+        reverseTransitionDuration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+        pageBuilder: (_, _, _) => appModePage(mode),
+        transitionsBuilder: (_, animation, _, child) {
+          if (reduceMotion) return child;
+          final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    ),
   );
 }
 
@@ -70,11 +76,14 @@ IconData appModeIcon(AppMode mode) => switch (mode) {
 };
 
 /// 模式: the three modes, [current] marked, and which one a launch opens in.
-Future<void> showModeSheet(BuildContext context, {required AppMode current}) => showAppSheet<void>(
-  context,
-  isScrollControlled: true,
-  builder: (_) => ModeSheet(current: current, onOpen: (mode) => openAppMode(context, mode)),
-);
+Future<void> showModeSheet(BuildContext context, {required AppMode current}) {
+  unawaited(DTeacherMidnightBackdrop.precacheAssets());
+  return showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (_) => ModeSheet(current: current, onOpen: (mode) => openAppMode(context, mode)),
+  );
+}
 
 class ModeSheet extends ConsumerWidget {
   const ModeSheet({super.key, required this.current, required this.onOpen});

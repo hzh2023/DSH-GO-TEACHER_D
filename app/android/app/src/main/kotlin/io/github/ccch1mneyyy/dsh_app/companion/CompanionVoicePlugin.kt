@@ -111,9 +111,23 @@ class CompanionVoicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private fun use(engine: TextToSpeech, language: String): Boolean {
         if (status != TextToSpeech.SUCCESS) return false
         return runCatching {
-            val locale = Locale.forLanguageTag(language)
-            val ok = engine.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
-            ok && engine.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE
+            val candidates = listOf(
+                Locale.forLanguageTag(language),
+                Locale.SIMPLIFIED_CHINESE,
+                Locale.CHINESE,
+                Locale.getDefault(),
+            )
+            for (locale in candidates) {
+                val avail = engine.isLanguageAvailable(locale)
+                if (avail >= TextToSpeech.LANG_AVAILABLE &&
+                    engine.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE
+                ) {
+                    return@runCatching true
+                }
+            }
+            // Some OEM TTS engines (e.g. vivo/OriginOS) still speak Chinese via defaultVoice
+            // even when isLanguageAvailable reports a non-standard status for BCP-47 tags.
+            engine.defaultVoice != null
         }.getOrDefault(false)
     }
 

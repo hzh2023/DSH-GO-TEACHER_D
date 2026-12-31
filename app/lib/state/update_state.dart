@@ -89,7 +89,7 @@ class AppUpdateState {
     this.loaded = false,
     this.installable = true,
     this.noticeOnly = false,
-    this.autoCheck = true,
+    this.autoCheck = false,
     this.flavor,
     this.check = UpdateCheckPhase.idle,
     this.checkFailure,
@@ -571,11 +571,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       installable: false,
       noticeOnly: true,
       current: current,
-      autoCheck: prefs.getBool(_autoKey) ?? true,
+      autoCheck: false,
       skippedVersion: () => prefs.getString(_skippedKey),
       lastCheckedAt: checked == null ? null : DateTime.fromMillisecondsSinceEpoch(checked),
-      latest: () => latest,
-      check: latest != null ? UpdateCheckPhase.available : UpdateCheckPhase.idle,
+      latest: () => null,
+      check: UpdateCheckPhase.idle,
     );
   }
 
@@ -618,27 +618,8 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
   // ── Checking ───────────────────────────────────────────────────────────────
 
-  /// The launch check: runs only when enabled and due ([isAutoCheckDue]).
-  /// True when the caller should offer the update (newer and not skipped).
-  Future<bool> autoCheckIfDue() async {
-    await ready;
-    final prefs = _prefs;
-    if (!ref.mounted || prefs == null || !state.checkable || !state.autoCheck || state.busy) return false;
-    DateTime? at(String key) {
-      final ms = prefs.getInt(key);
-      return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
-    }
-
-    if (!isAutoCheckDue(now: _now(), lastChecked: at(_checkedKey), lastAttempt: at(_attemptKey))) return false;
-    await check();
-    // Switched off while the check was in flight: keep the result, skip the offer.
-    return ref.mounted &&
-        state.autoCheck &&
-        state.checkFailure == null &&
-        state.hasUpdate &&
-        !state.isSkipped &&
-        (state.noticeOnly ? state.noticePage != null : state.asset != null);
-  }
+  /// Automatic upstream DSH Go update checks are disabled for D老师 builds.
+  Future<bool> autoCheckIfDue() async => false;
 
   /// Asks the sources for the latest release. Concurrent calls share one check;
   /// a running download keeps its release.

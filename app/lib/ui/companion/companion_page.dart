@@ -3737,8 +3737,9 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       // The water is dark at every hour, whatever the app's own theme.
+      // Skip live BackdropFilter blur over D老师's animated ocean to keep 60-120fps silky smooth.
       child: Theme(
-        data: _darkTheme(surfaces.accent, surfaces.blurEnabled),
+        data: _darkTheme(surfaces.accent, _teacher ? false : surfaces.blurEnabled),
         child: PopScope(
           canPop: !_logOpen,
           onPopInvokedWithResult: (didPop, _) {
@@ -3835,6 +3836,14 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         (_tab != _CompanionTab.room || (showStage ? _stageReady : _phase != _Phase.checking && !_arriving));
     final navSpace = navShown ? CompanionSectionNav.height + 10 : 0.0;
     final composerBottom = max(insets, padding.bottom + navSpace) + companionEdge;
+    final useNativeTeacherStage = _teacher && widget.stageBuilder == null;
+    if (showStage && useNativeTeacherStage && !_stageReady) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _phase == _Phase.stage && _teacher && !_stageReady) {
+          _onReady();
+        }
+      });
+    }
     final room = Stack(
       fit: StackFit.expand,
       children: [
@@ -3854,6 +3863,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           // A finger landing on her already counts, before the stage knows
           // whether it was a tap, a pat or nothing (C452 §5.1).
           Listener(
+            behavior: HitTestBehavior.translucent,
             onPointerDown: (_) {
               _acted();
               if (_teacher && mounted) {
@@ -3861,16 +3871,17 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               }
             },
             child: ExcludeSemantics(
-              child:
-                  widget.stageBuilder?.call(_stage, events) ??
-                  CompanionStage(
-                    key: ValueKey(_stageRun),
-                    store: store,
-                    controller: _stage,
-                    events: events,
-                    viewKey: _teacher ? null : (_characterSourceKey ?? ''),
-                    comicBottom: _teacher ? composerBottom + CompanionComposer.minimumHeight - 8 : null,
-                  ),
+              child: useNativeTeacherStage
+                  ? const SizedBox.expand()
+                  : widget.stageBuilder?.call(_stage, events) ??
+                      CompanionStage(
+                        key: ValueKey(_stageRun),
+                        store: store,
+                        controller: _stage,
+                        events: events,
+                        viewKey: _teacher ? null : (_characterSourceKey ?? ''),
+                        comicBottom: _teacher ? composerBottom + CompanionComposer.minimumHeight - 8 : null,
+                      ),
             ),
           ),
         if ((showStage && !_stageReady && !_teacher) || (_phase == _Phase.setup && _arriving))

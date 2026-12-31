@@ -85,6 +85,7 @@ import '../settings/media_settings_page.dart' show MediaSettingsPage, showMediaI
 import '../settings/settings_widgets.dart' show SettingsTile;
 import '../shell/adaptive/adaptive_layout.dart' show WindowClass;
 import '../shell/drawer/folder_sheets.dart';
+import '../speech/speech_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../wallpaper/wallpaper_backdrop.dart';
@@ -97,6 +98,7 @@ import 'composer.dart';
 import 'composer_toast.dart';
 import 'dock/chat_dock.dart';
 import 'dock/dock_stack.dart';
+import 'dsh_ui/dsh_ui.dart' show dshUiPlainText;
 import 'empty_state.dart';
 import 'new_chat_options.dart';
 import 'media/generate_mode.dart';
@@ -1761,13 +1763,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         if (running) {
           _spoken = null;
         } else if (previous == true) {
-          final turns = ref.read(chatProvider(sessionId)).turns;
-          _spoken = switch (turns.lastOrNull?.endReason?.kind) {
+          final latest = ref.read(chatProvider(sessionId));
+          final endKind = latest.turns.lastOrNull?.endReason?.kind;
+          _spoken = switch (endKind) {
             'aborted' => l10n.commonStopped,
             null || 'completed' || 'max-tokens' => l10n.chatTurnCompleted,
             _ => l10n.chatTurnError,
           };
           ref.read(balanceProvider.notifier).refresh();
+          final completedOk = endKind == null || endKind == 'completed' || endKind == 'max-tokens';
+          if (completedOk && ref.read(classicAutoReadProvider)) {
+            final lastReply = latest.items.whereType<AssistantChatItem>().lastOrNull;
+            if (lastReply != null && lastReply.text.trim().isNotEmpty) {
+              final text = dshUiPlainText(lastReply.text);
+              if (text.trim().isNotEmpty) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted || !ref.read(classicAutoReadProvider)) return;
+                  readAloudReply(context, lastReply.key, text);
+                });
+              }
+            }
+          }
         }
       });
     }
@@ -2054,6 +2070,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           ref.read(classicAutoReadProvider.notifier).set(next);
                           if (!next) {
                             ref.read(readAloudProvider.notifier).stop();
+                          } else if (sessionId != null) {
+                            final current = ref.read(chatProvider(sessionId));
+                            if (!current.running && ref.read(readAloudProvider).phase == ReadAloudPhase.idle) {
+                              final lastReply = current.items.whereType<AssistantChatItem>().lastOrNull;
+                              if (lastReply != null) {
+                                final text = dshUiPlainText(lastReply.text);
+                                if (text.trim().isNotEmpty) {
+                                  readAloudReply(context, lastReply.key, text);
+                                }
+                              }
+                            }
                           }
                           _composerToast(next ? '已开启自动朗读' : '已关闭自动朗读');
                         },

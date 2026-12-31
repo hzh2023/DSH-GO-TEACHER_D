@@ -163,7 +163,13 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
         setState(() {
           _store = store;
           _teacher = teacher;
+          if (teacher) _ready = true;
         });
+        if (teacher) {
+          scheduleMicrotask(() {
+            if (mounted) widget.onReady();
+          });
+        }
       }
     } catch (_) {
       widget.onFailed();
@@ -190,13 +196,12 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
     if (custom != null) {
       return IgnorePointer(child: custom(widget.controller, _events.onReady, () => widget.onFailed()));
     }
-    final store = _store;
-    if (store == null) {
-      return _teacher
-          ? IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156, mood: widget.mood))
-          : const SizedBox.expand();
+    if (_teacher) {
+      return IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156, mood: widget.mood));
     }
-    final stage = AnimatedOpacity(
+    final store = _store;
+    if (store == null) return const SizedBox.expand();
+    return AnimatedOpacity(
       opacity: _ready ? 1 : 0,
       duration: AppMotion.of(context, AppMotion.slow),
       curve: AppMotion.enter,
@@ -205,18 +210,9 @@ class _CompanionBackdropState extends ConsumerState<CompanionBackdrop> {
           store: store,
           controller: widget.controller,
           events: _events,
-          bare: !_teacher,
-          comicBottom: _teacher ? 156 : null,
+          bare: true,
         ),
       ),
-    );
-    if (!_teacher) return stage;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        IgnorePointer(child: DTeacherMidnightBackdrop(bottomInset: 156, mood: widget.mood)),
-        stage,
-      ],
     );
   }
 }

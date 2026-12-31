@@ -59,38 +59,67 @@ class ReadAloudController extends Notifier<ReadAloudState> {
     final settings = await ref.read(speechVoiceSettingsProvider.notifier).ready();
     if (run != _run || !ref.mounted) return;
     final speaker = ref.read(speechSpeakerProvider);
-    if (settings.source != CompanionVoiceSource.deepseek && !await speaker.ready(settings)) {
+    final systemFallback = settings.copyWith(source: CompanionVoiceSource.system);
+    var active = settings;
+    if (active.source != CompanionVoiceSource.deepseek && !await speaker.ready(active)) {
       if (run != _run || !ref.mounted) return;
-      state = const ReadAloudState();
-      onError?.call(const ReadAloudNotSetUp());
-      return;
+      if (active.source != CompanionVoiceSource.system && await speaker.ready(systemFallback)) {
+        if (run != _run || !ref.mounted) return;
+        active = systemFallback;
+      } else {
+        state = const ReadAloudState();
+        onError?.call(const ReadAloudNotSetUp());
+        return;
+      }
     }
     if (run != _run || !ref.mounted) return;
-    final out = speechOutFor(
-      settings,
-      deepseek: ref.read(deepSeekSpeechProvider),
-      audio: ref.read(speechAudioProvider),
-      speaker: speaker,
-      gap: ref.read(deepSeekSpeechGapProvider),
-    );
-    _out = out;
-    _sub = out.events.listen((event) {
-      if (!identical(_out, out)) return;
-      switch (event) {
-        case SpeechOutStarted():
-          state = ReadAloudState(id: messageId, phase: ReadAloudPhase.playing);
-        case SpeechOutDone():
-          _clear(out);
-        case SpeechOutFailed(:final error):
-          _clear(out);
-          onError?.call(error);
-        case SpeechOutLevel():
-          break;
-      }
-    });
-    out
-      ..add(text)
-      ..finish();
+
+    void startWith(CompanionVoiceSettings activeSettings, {required bool allowSystemFallback}) {
+      if (run != _run || !ref.mounted) return;
+      final out = speechOutFor(
+        activeSettings,
+        deepseek: ref.read(deepSeekSpeechProvider),
+        audio: ref.read(speechAudioProvider),
+        speaker: speaker,
+        gap: ref.read(deepSeekSpeechGapProvider),
+      );
+      _out = out;
+      _sub = out.events.listen((event) {
+        if (!identical(_out, out)) return;
+        switch (event) {
+          case SpeechOutStarted():
+            state = ReadAloudState(id: messageId, phase: ReadAloudPhase.playing);
+          case SpeechOutDone():
+            _clear(out);
+          case SpeechOutFailed(:final error):
+            if (allowSystemFallback && activeSettings.source != CompanionVoiceSource.system) {
+              _out = null;
+              unawaited(_sub?.cancel());
+              _sub = null;
+              unawaited(() async {
+                final sysReady = await speaker.ready(systemFallback);
+                if (run != _run || !ref.mounted) return;
+                if (sysReady) {
+                  startWith(systemFallback, allowSystemFallback: false);
+                } else {
+                  state = const ReadAloudState();
+                  onError?.call(error);
+                }
+              }());
+            } else {
+              _clear(out);
+              onError?.call(error);
+            }
+          case SpeechOutLevel():
+            break;
+        }
+      });
+      out
+        ..add(text)
+        ..finish();
+    }
+
+    startWith(active, allowSystemFallback: active.source != CompanionVoiceSource.system);
   }
 
   void _clear(SpeechOut out) {

@@ -45,7 +45,6 @@ import '../safe_mode/safe_mode_banner.dart';
 import '../share/share_entry.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../web/mode_home.dart';
 import '../workspace/text_prompt.dart';
 import '../workspace/workspace_switcher.dart';
 import '../workspace/workspaces_page.dart';
@@ -173,16 +172,14 @@ class SessionsDrawer extends ConsumerWidget {
                           child: FittedBox(fit: BoxFit.scaleDown, child: DeepSeekDrawerLockup(fontSize: 19)),
                         ),
                       ),
-                      // 模式 and 网页模式: make 模式 clearly visible for effortless switching.
+                      // 模式: switch cleanly between 经典模式 / D老师 / 酒馆.
                       const ModeKey(showLabel: true),
-                      const SizedBox(width: 6),
-                      const WebModeKey(tier: GlassTier.pill),
                       const SizedBox(width: 6),
                       // When even the lockup's room is not enough, 新对话
                       // keeps its glyph and lets its words go.
                       NewChatButton(
                         onTap: newChat,
-                        compact: NewChatButton.widthOf(context) > box.maxWidth - (78 + 6 + 36 + 6),
+                        compact: NewChatButton.widthOf(context) > box.maxWidth - (78 + 6),
                       ),
                     ],
                   ),
