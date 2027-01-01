@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>D老师资源站 2.0 · TEACHER D</title>
+<meta name="description" content="D老师 2.0（暗潮深海精绘纯净版）—— 经典模式、D老师动态伴随与酒馆轻游三合一，实机录屏演示、免费下载、应援回血与留言信箱。" />
+<style>
+  :root {
+    --navy-950: #061428;
+    --navy-900: #0b1f3a;
+    --navy-800: #123a7a;
+    --navy-700: #1b4f9c;
+    --blue-600: #2563eb;
+    --blue-500: #3b82f6;
+    --cyan-300: #7dd3fc;
+    --gold-300: #ffe9a8;
+    --gold-400: #f0c95c;
+    --bg-page: #f5f9ff;
+    --bg-surface: #ffffff;
+    --bg-soft: #eef4ff;
+    --ink-900: #0f172a;
+    --ink-700: #334155;
+    --ink-500: #64748b;
+    --border-soft: rgba(15, 23, 42, 0.08);
+    --shadow-card: 0 12px 36px rgba(11, 31, 58, 0.06);
+    --shadow-card-hover: 0 22px 48px rgba(11, 31, 58, 0.12);
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+    --nav-h: 66px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 18px); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-page);
+    color: var(--ink-900);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  img, video, canvas { display: block; max-width: 100%; }
+
+  /* ---------- Sticky Frosted Navbar ---------- */
+  .navbar {
+    position: sticky; top: 0; z-index: 90;
+    height: var(--nav-h);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    transition: box-shadow 0.35s var(--ease-out-expo), background 0.35s ease;
+  }
+  .navbar.scrolled {
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 28px rgba(11, 31, 58, 0.08);
+  }
+  .nav-inner {
+    max-width: 1120px; height: 100%; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    transition: transform 0.28s var(--ease-out-expo);
+  }
+  .brand:hover { transform: translateY(-1px); }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0b1f3a 100%);
+    color: #fff; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.32);
+  }
+  .brand-title { font-size: 16px; font-weight: 700; color: var(--navy-900); letter-spacing: 0.01em; }
+  .brand-sub { font-size: 11px; font-weight: 600; color: var(--ink-500); letter-spacing: 0.12em; margin-left: 6px; }
+  .brand-ver {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: linear-gradient(135deg, #e0ecff, #dbeafe); color: #1d4ed8;
+    margin-left: 6px; letter-spacing: 0.04em;
+  }
+
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-link {
+    position: relative;
+    padding: 7px 13px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; color: var(--ink-700);
+    transition: color 0.25s ease, background 0.25s ease;
+  }
+  .nav-link:hover { color: var(--navy-900); background: rgba(29, 78, 216, 0.06); }
+  .nav-link.active { color: var(--blue-600); background: rgba(37, 99, 235, 0.09); font-weight: 600; }
+  .nav-cta {
+    margin-left: 8px;
+    padding: 9px 18px; border-radius: 999px;
+    background: var(--navy-900); color: #fff;
+    font-size: 13.5px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(11, 31, 58, 0.22);
+    transition: transform 0.25s var(--ease-spring), background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .nav-cta:hover {
+    background: #14325c; transform: translateY(-1.5px);
+    box-shadow: 0 10px 24px rgba(11, 31, 58, 0.28);
+  }
+
+  /* ---------- Hero Section (Midnight Sapphire + Live Polaroid) ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(640px 420px at 14% 88%, rgba(56, 189, 248, 0.22), transparent 70%),
+      radial-gradient(520px 360px at 86% 24%, rgba(37, 99, 235, 0.24), transparent 70%),
+      linear-gradient(125deg, #07172e 0%, #0d2954 48%, #18498f 100%);
+    color: #fff;
+    padding: 68px 24px 78px;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(191, 219, 254, 0.16) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), rgba(0,0,0,.2));
+  }
+  .hero-inner {
+    position: relative; z-index: 2;
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 48px;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(191, 219, 254, 0.24);
+    font-size: 12.5px; color: #dbeafe; letter-spacing: 0.04em;
+    margin-bottom: 18px; backdrop-filter: blur(8px);
+  }
+  .hero-pill .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #38bdf8;
+    box-shadow: 0 0 10px #38bdf8; animation: pulseDot 2.2s infinite ease-in-out;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  .hero-title-row {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(44px, 6vw, 66px); font-weight: 800; line-height: 1.08;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #ffffff 15%, #c7e2ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-en {
+    font-size: clamp(16px, 2vw, 21px); font-weight: 700; letter-spacing: 0.2em;
+    color: rgba(147, 197, 253, 0.92);
+  }
+  .hero-tagline {
+    font-size: 18px; font-weight: 600; color: #93c5fd; margin-bottom: 24px;
+    letter-spacing: 0.01em;
+  }
+  .hero-quote {
+    position: relative; padding: 4px 0 4px 18px;
+    border-left: 3px solid var(--gold-400);
+    font-size: 15.5px; line-height: 1.85; color: rgba(239, 246, 255, 0.92);
+    max-width: 520px; margin-bottom: 32px;
+  }
+  .hero-quote strong { color: var(--gold-300); font-weight: 600; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 22px; border-radius: 14px; font-size: 14.5px; font-weight: 600;
+    transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out-expo), background 0.25s ease, border-color 0.25s ease;
+  }
+  .btn-white {
+    background: #fff; color: var(--navy-900);
+    box-shadow: 0 10px 26px rgba(3, 10, 24, 0.26);
+  }
+  .btn-white:hover { transform: translateY(-2.5px); box-shadow: 0 16px 32px rgba(3, 10, 24, 0.34); background: #f8fbff; }
+  .btn-glass {
+    background: rgba(255, 255, 255, 0.11); color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(8px);
+  }
+  .btn-glass:hover { transform: translateY(-2.5px); background: rgba(255, 255, 255, 0.19); border-color: rgba(255, 255, 255, 0.42); }
+  .btn-glass-accent {
+    background: rgba(56, 189, 248, 0.18); color: #e0f2fe;
+    border: 1px solid rgba(125, 211, 252, 0.42);
+    backdrop-filter: blur(8px);
+  }
+  .btn-glass-accent:hover { transform: translateY(-2.5px); background: rgba(56, 189, 248, 0.28); }
+
+  /* ---------- Polaroid Live Stage (Scheme B Refined) ---------- */
+  .polaroid-wrap {
+    position: relative; display: flex; justify-content: center; align-items: center;
+  }
+  .sparkle {
+    position: absolute; color: var(--gold-300); font-size: 15px; pointer-events: none;
+    animation: twinkle 3.6s infinite ease-in-out;
+  }
+  .sparkle.s1 { top: 14%; left: 4%; animation-delay: 0s; }
+  .sparkle.s2 { top: 38%; right: 2%; font-size: 18px; color: #bae6fd; animation-delay: 1.2s; }
+  .sparkle.s3 { bottom: 16%; left: 7%; font-size: 12px; animation-delay: 2.1s; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+  }
+
+  .polaroid {
+    position: relative; width: min(352px, 100%);
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 13px 13px 14px;
+    box-shadow: 0 28px 64px rgba(3, 10, 24, 0.45), 0 0 0 1px rgba(255,255,255,0.65);
+    transform: rotate(2deg);
+    transition: transform 0.6s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo);
+    cursor: pointer;
+    user-select: none;
+  }
+  .polaroid:hover {
+    transform: rotate(0deg) translateY(-5px);
+    box-shadow: 0 36px 76px rgba(3, 10, 24, 0.52), 0 0 30px rgba(56, 189, 248, 0.22);
+  }
+  .polaroid-stage {
+    position: relative; width: 100%; aspect-ratio: 3 / 3.85;
+    border-radius: 14px; overflow: hidden;
+    background: #061428;
+  }
+  .polaroid-stage canvas { width: 100%; height: 100%; display: block; }
+  .stage-live-badge {
+    position: absolute; top: 10px; left: 10px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(6, 20, 40, 0.58); backdrop-filter: blur(8px);
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    color: #e0f2fe; font-size: 11px; font-weight: 600;
+  }
+  .stage-live-badge .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+  }
+  .stage-whisper {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
+    padding: 9px 13px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+    color: var(--navy-900); font-size: 12.5px; font-weight: 500;
+    box-shadow: 0 8px 22px rgba(4, 15, 34, 0.28);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.38s var(--ease-out-expo), transform 0.38s var(--ease-out-expo);
+    pointer-events: none;
+  }
+  .stage-whisper.show { opacity: 1; transform: translateY(0); }
+  .polaroid-caption {
+    margin-top: 11px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; color: var(--ink-500);
+  }
+  .polaroid-hint {
+    color: var(--blue-600); font-weight: 600; font-size: 11px;
+    background: #eff6ff; padding: 2px 8px; border-radius: 999px;
+  }
+
+  /* ---------- Intro Strip ---------- */
+  .intro-strip {
+    background: #fff;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 14.5px; color: var(--ink-500);
+  }
+  .intro-strip em { font-style: normal; color: var(--blue-600); font-weight: 500; margin-left: 6px; }
+
+  /* ---------- Shared Section Styling + Scroll Reveal ---------- */
+  .section { padding: 84px 24px; }
+  .section-alt { background: #ffffff; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+  .container { max-width: 1080px; margin: 0 auto; }
+  .sec-head { text-align: center; max-width: 680px; margin: 0 auto 48px; }
+  .sec-eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--blue-600);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: clamp(28px, 3.6vw, 38px); font-weight: 800; color: var(--navy-900);
+    letter-spacing: -0.02em; margin-bottom: 12px; line-height: 1.24;
+  }
+  .sec-desc { font-size: 15px; color: var(--ink-500); line-height: 1.8; }
+
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.72s var(--ease-out-expo), transform 0.72s var(--ease-out-expo);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.08s; }
+  .reveal-delay-2 { transition-delay: 0.16s; }
+  .reveal-delay-3 { transition-delay: 0.24s; }
+
+  /* ---------- About 2.0 Highlights Grid ---------- */
+  .upgrade-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  .upgrade-card {
+    background: #fff; border: 1px solid var(--border-soft); border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.36s var(--ease-out-expo), box-shadow 0.36s var(--ease-out-expo), border-color 0.3s ease;
+  }
+  .upgrade-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(37, 99, 235, 0.2);
+  }
+  .u-icon {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    color: var(--blue-600); font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 15px;
+  }
+  .upgrade-card h3 { font-size: 16px; font-weight: 700; color: var(--navy-900); margin-bottom: 7px; }
+  .upgrade-card p { font-size: 13.5px; color: var(--ink-500); line-height: 1.7; }
+  .u-tag {
+    display: inline-block; margin-top: 12px; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; color: #1d4ed8; background: #eff6ff;
+  }
+
+  /* ---------- Showcase Section (Smooth Tab + Real Screen Recordings) ---------- */
+  .showcase-tabs-wrap { display: flex; justify-content: center; margin-bottom: 34px; }
+  .showcase-tabs {
+    position: relative; display: inline-flex; align-items: center;
+    background: #eaf1fb; padding: 5px; border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+  .tab-glider {
+    position: absolute; top: 5px; left: 5px; height: calc(100% - 10px);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0b1f3a, #194384);
+    box-shadow: 0 6px 18px rgba(11, 31, 58, 0.24);
+    transition: transform 0.42s var(--ease-out-expo), width 0.42s var(--ease-out-expo);
+    z-index: 1;
+  }
+  .showcase-tab {
+    position: relative; z-index: 2;
+    padding: 10px 22px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: var(--ink-700);
+    transition: color 0.3s ease;
+    white-space: nowrap;
+  }
+  .showcase-tab.active { color: #fff; }
+
+  .showcase-stage {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: 28px; padding: 34px;
+    box-shadow: 0 20px 56px rgba(11, 31, 58, 0.08);
+    overflow: hidden;
+  }
+  .showcase-grid {
+    display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: center;
+    transition: opacity 0.32s var(--ease-out-expo), transform 0.36s var(--ease-out-expo);
+  }
+  .showcase-grid.switching { opacity: 0; transform: translateY(10px); }
+
+  /* Phone Mockup Frame */
+  .phone-shell {
+    position: relative; width: 100%; max-width: 300px; margin: 0 auto;
+    background: #0c1322; border-radius: 36px; padding: 11px;
+    box-shadow: 0 24px 54px rgba(6, 20, 40, 0.28), inset 0 0 0 1px rgba(255,255,255,0.14);
+  }
+  .phone-notch {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    width: 72px; height: 18px; border-radius: 999px; background: #050a14; z-index: 4;
+    pointer-events: none;
+  }
+  .phone-screen {
+    position: relative; width: 100%; aspect-ratio: 9 / 16;
+    border-radius: 26px; overflow: hidden; background: #050d1a;
+  }
+  .phone-screen video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    background: #050d1a;
+  }
+  .video-play-overlay {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(180deg, rgba(6,20,40,0.08), rgba(6,20,40,0.38));
+    transition: opacity 0.3s ease;
+  }
+  .video-play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .play-circle {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92); color: var(--navy-900);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+    transition: transform 0.28s var(--ease-spring), background 0.25s ease;
+  }
+  .play-circle:hover { transform: scale(1.08); background: #fff; }
+  .play-label {
+    font-size: 12px; font-weight: 600; color: #fff; letter-spacing: 0.04em;
+    padding: 4px 12px; border-radius: 999px; background: rgba(6, 20, 40, 0.56);
+    backdrop-filter: blur(6px);
+  }
+
+  .showcase-info { text-align: left; }
+  .mode-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 999px;
+    background: #e0ecff; color: var(--navy-700); font-size: 12px; font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .showcase-info h3 { font-size: 26px; font-weight: 800; color: var(--navy-900); margin-bottom: 10px; }
+  .showcase-quote {
+    font-size: 15px; color: var(--ink-700); margin-bottom: 22px; line-height: 1.8;
+    padding-left: 14px; border-left: 3px solid var(--blue-500);
+  }
+  .feature-list { list-style: none; display: grid; gap: 11px; margin-bottom: 26px; }
+  .feature-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14.5px; color: var(--ink-700);
+  }
+  .feature-list .check {
+    flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+    background: #dbeafe; color: var(--blue-600); font-size: 11.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .showcase-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-navy {
+    background: var(--navy-900); color: #fff;
+    box-shadow: 0 8px 22px rgba(11, 31, 58, 0.2);
+  }
+  .btn-navy:hover { transform: translateY(-2px); background: #14325c; }
+  .btn-soft {
+    background: #eef4ff; color: var(--navy-700);
+    border: 1px solid rgba(27, 79, 156, 0.14);
+  }
+  .btn-soft:hover { transform: translateY(-2px); background: #e0ecff; }
+
+  /* ---------- Resources / Download Section ---------- */
+  .dl-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; }
+  .dl-card-primary {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(320px 240px at 88% 24%, rgba(56, 189, 248, 0.26), transparent 72%),
+      linear-gradient(145deg, #071933 0%, #0d2a58 58%, #143c7a 100%);
+    color: #fff; border-radius: 24px; padding: 32px;
+    box-shadow: 0 22px 54px rgba(11, 31, 58, 0.22);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.36s var(--ease-out-expo), box-shadow 0.36s var(--ease-out-expo);
+  }
+  .dl-card-primary:hover { transform: translateY(-4px); box-shadow: 0 28px 64px rgba(11, 31, 58, 0.3); }
+  .pill-pink {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    padding: 5px 13px; border-radius: 999px;
+    background: linear-gradient(135deg, #fb7185, #f43f5e); color: #fff;
+    font-size: 12px; font-weight: 700; margin-bottom: 18px;
+    box-shadow: 0 6px 16px rgba(244, 63, 94, 0.35);
+  }
+  .dl-title { font-size: 27px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+  .dl-title .ver { font-size: 15px; font-weight: 700; color: #7dd3fc; }
+  .dl-sub { font-size: 14.5px; color: rgba(226, 238, 255, 0.85); margin-bottom: 18px; line-height: 1.75; }
+  .dl-meta {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    font-size: 12.5px; color: rgba(191, 219, 254, 0.9); margin-bottom: 24px;
+  }
+  .dl-actions { display: grid; gap: 10px; }
+  .dl-btn-main {
+    width: 100%; padding: 14px 20px; border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%);
+    color: var(--navy-900); font-weight: 700; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 10px 26px rgba(3, 10, 24, 0.25);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+  }
+  .dl-btn-main:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(3, 10, 24, 0.34); }
+  .dl-btn-sub {
+    width: 100%; padding: 11px 16px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #e0f2fe; font-size: 13.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.25s ease, transform 0.25s var(--ease-spring);
+  }
+  .dl-btn-sub:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+  .dl-note { margin-top: 12px; font-size: 12px; color: rgba(191, 219, 254, 0.78); line-height: 1.6; }
+
+  .dl-card-guide {
+    background: #fff; border: 1px solid var(--border-soft); border-radius: 24px; padding: 32px;
+    box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.36s var(--ease-out-expo), box-shadow 0.36s var(--ease-out-expo);
+  }
+  .dl-card-guide:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+  .pill-soft {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    padding: 5px 13px; border-radius: 999px;
+    background: #e8f1ff; color: var(--blue-600); font-size: 12px; font-weight: 700; margin-bottom: 18px;
+  }
+  .dl-card-guide h3 { font-size: 23px; font-weight: 800; color: var(--navy-900); margin-bottom: 10px; }
+  .dl-card-guide p { font-size: 14.5px; color: var(--ink-500); margin-bottom: 18px; line-height: 1.75; }
+  .dl-guide-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-500); margin-bottom: 24px; }
+  .dl-btn-dark {
+    width: 100%; padding: 14px 20px; border-radius: 14px;
+    background: var(--navy-900); color: #fff; font-weight: 700; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 10px 24px rgba(11, 31, 58, 0.18);
+    transition: transform 0.25s var(--ease-spring), background 0.25s ease;
+  }
+  .dl-btn-dark:hover { background: #14325c; transform: translateY(-2px); }
+
+  /* ---------- Support Section (100% Preserved Personal Info + Smooth QR Switch) ---------- */
+  .support-card {
+    display: grid; grid-template-columns: 0.95fr 1.05fr;
+    border-radius: 26px; overflow: hidden;
+    background: #fff; border: 1px solid var(--border-soft);
+    box-shadow: 0 22px 58px rgba(11, 31, 58, 0.1);
+  }
+  .support-left {
+    position: relative; padding: 40px 36px;
+    background:
+      radial-gradient(280px 220px at 14% 92%, rgba(240, 201, 92, 0.2), transparent 72%),
+      linear-gradient(155deg, #071933 0%, #0e2d5e 100%);
+    color: #fff; display: flex; flex-direction: column; justify-content: center;
+  }
+  .support-eyebrow { font-size: 11.5px; letter-spacing: 0.14em; color: #93c5fd; font-weight: 700; margin-bottom: 10px; }
+  .support-left h3 { font-size: 27px; font-weight: 800; margin-bottom: 14px; }
+  .support-left p { font-size: 14.5px; color: rgba(226, 238, 255, 0.86); line-height: 1.8; margin-bottom: 20px; }
+  .support-tip {
+    padding: 15px 16px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13.5px; color: rgba(240, 246, 255, 0.92); line-height: 1.75;
+    margin-bottom: 20px;
+  }
+  .support-zoom-note { font-size: 13.5px; color: rgba(191, 219, 254, 0.88); }
+
+  .support-right {
+    padding: 36px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #fff;
+  }
+  .pay-tabs { display: flex; gap: 12px; margin-bottom: 24px; }
+  .pay-tab {
+    min-width: 118px; padding: 10px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; color: var(--ink-700);
+    background: #fff; border: 1.5px solid #e2e8f0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.3s var(--ease-out-expo);
+  }
+  .pay-tab:hover { border-color: #cbd5e1; transform: translateY(-1px); }
+  .pay-tab.active-wx {
+    background: #07c160; border-color: #07c160; color: #fff;
+    box-shadow: 0 8px 22px rgba(7, 193, 96, 0.32);
+  }
+  .pay-tab.active-ali {
+    background: #1677ff; border-color: #1677ff; color: #fff;
+    box-shadow: 0 8px 22px rgba(22, 119, 255, 0.32);
+  }
+  .qr-stage {
+    position: relative; width: 244px; min-height: 356px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-card-btn {
+    position: relative; padding: 0; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+    transition: opacity 0.32s var(--ease-out-expo), transform 0.38s var(--ease-out-expo), box-shadow 0.32s ease;
+  }
+  .qr-card-btn:hover { transform: translateY(-3px) scale(1.015); box-shadow: 0 20px 44px rgba(15, 23, 42, 0.2); }
+  .qr-card-btn.fading { opacity: 0; transform: scale(0.95); }
+  .qr-card-btn img { width: 236px; height: auto; display: block; }
+  .qr-caption { margin-top: 14px; font-size: 13px; color: var(--ink-500); }
+
+  /* ---------- Message Box & 27 Real Fan Messages ---------- */
+  .msg-stack { max-width: 780px; margin: 0 auto; display: grid; gap: 24px; }
+  .letter-card {
+    border-radius: 24px; overflow: hidden; background: #fff;
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 18px 48px rgba(11, 31, 58, 0.08);
+  }
+  .letter-head {
+    padding: 24px 30px;
+    background: linear-gradient(135deg, #071933 0%, #103269 100%);
+    color: #fff; display: flex; align-items: center; gap: 16px;
+  }
+  .letter-icon {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .letter-head h3 { font-size: 19px; font-weight: 700; margin-bottom: 2px; }
+  .letter-head span { font-size: 11px; letter-spacing: 0.14em; color: rgba(191, 219, 254, 0.8); font-weight: 600; }
+  .letter-body { padding: 28px 30px 30px; }
+  .letter-body p { font-size: 15px; color: var(--ink-700); line-height: 1.9; margin-bottom: 14px; }
+  .letter-body .hl { color: var(--blue-600); font-weight: 600; }
+  .letter-sig { text-align: right; font-weight: 700; color: var(--blue-600); font-size: 15px; margin: 6px 0 22px; }
+  .letter-metas {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    padding-top: 20px; border-top: 1px solid var(--border-soft);
+  }
+  .meta-box {
+    background: #f1f6ff; border-radius: 14px; padding: 14px 15px;
+  }
+  .meta-box .k { font-size: 12px; color: var(--ink-500); margin-bottom: 4px; }
+  .meta-box .v { font-size: 13.5px; font-weight: 700; color: var(--navy-900); }
+
+  .form-card, .board-card {
+    background: #fff; border: 1px solid var(--border-soft);
+    border-radius: 24px; padding: 28px 30px;
+    box-shadow: var(--shadow-card);
+  }
+  .form-card h3, .board-head h3 { font-size: 18px; font-weight: 800; color: var(--navy-900); }
+  .form-sub { font-size: 13.5px; color: var(--ink-500); margin: 4px 0 18px; }
+  .input, .textarea {
+    width: 100%; padding: 13px 16px; border-radius: 13px;
+    border: 1.5px solid #dbe4f0; background: #fafcff;
+    font-family: inherit; font-size: 14.5px; color: var(--ink-900);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    outline: none;
+  }
+  .input:focus, .textarea:focus {
+    border-color: var(--blue-500); background: #fff;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+  }
+  .input { margin-bottom: 12px; }
+  .textarea { min-height: 112px; resize: vertical; }
+  .form-foot {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 12px;
+  }
+  .char-count { font-size: 12.5px; color: var(--ink-500); }
+  .submit-btn {
+    padding: 11px 22px; border-radius: 12px;
+    background: linear-gradient(135deg, #0b2653, #174185); color: #fff;
+    font-size: 14px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(11, 38, 83, 0.22);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(11, 38, 83, 0.3); }
+
+  .board-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .count-pill {
+    padding: 4px 12px; border-radius: 999px;
+    background: #eaf1ff; color: var(--blue-600); font-size: 12.5px; font-weight: 700;
+  }
+  .board-list {
+    max-height: 460px; overflow-y: auto; padding-right: 6px;
+    display: grid; gap: 12px; margin-top: 16px;
+    scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent;
+  }
+  .msg-item {
+    background: #f8fbff; border: 1px solid #e6eef9; border-radius: 16px;
+    padding: 16px 18px;
+    transition: border-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+  }
+  .msg-item:hover { border-color: #c7dbf8; }
+  .msg-item.fresh { animation: slideInMsg 0.45s var(--ease-out-expo); border-color: #93c5fd; background: #eff6ff; }
+  @keyframes slideInMsg {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .msg-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .msg-author { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; color: var(--navy-900); }
+  .msg-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-time { font-size: 12px; color: var(--ink-500); }
+  .msg-text { font-size: 14.5px; color: var(--ink-700); line-height: 1.7; word-break: break-word; }
+
+  .board-cta-wrap { text-align: center; margin-top: 28px; }
+  .board-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 26px; border-radius: 14px;
+    background: var(--navy-900); color: #fff; font-size: 14.5px; font-weight: 700;
+    box-shadow: 0 10px 24px rgba(11, 31, 58, 0.22);
+    transition: transform 0.28s var(--ease-spring), background 0.25s ease;
+  }
+  .board-cta:hover { transform: translateY(-2px); background: #14325c; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    background: #081a33; color: rgba(203, 213, 225, 0.8);
+    padding: 34px 24px; font-size: 13px;
+  }
+  .footer-inner {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-disclaimer { max-width: 640px; line-height: 1.75; }
+  .footer-disclaimer strong { color: #fff; }
+  .footer-right { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .footer-top-link { color: #93c5fd; font-weight: 600; transition: color 0.2s ease; }
+  .footer-top-link:hover { color: #fff; }
+
+  /* ---------- Modals (QR Zoom + Guide Modal + Toast) ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(6, 16, 34, 0.62);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s var(--ease-out-expo);
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    position: relative; width: min(410px, 100%); max-height: 90vh; overflow-y: auto;
+    background: #fff; border-radius: 26px; padding: 30px 26px 26px;
+    text-align: center;
+    box-shadow: 0 32px 72px rgba(3, 10, 24, 0.42);
+    transform: translateY(18px) scale(0.96);
+    transition: transform 0.38s var(--ease-out-expo);
+  }
+  .modal-backdrop.open .modal-box { transform: translateY(0) scale(1); }
+  .modal-box.wide { width: min(680px, 100%); text-align: left; padding: 30px 30px 28px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #f1f5f9; color: var(--ink-700); font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .modal-close:hover { background: #e2e8f0; transform: rotate(90deg); }
+  .modal-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--blue-600); margin-bottom: 6px; }
+  .modal-title { font-size: 21px; font-weight: 800; color: var(--navy-900); margin-bottom: 16px; }
+  .modal-qr-img { width: 270px; margin: 0 auto 14px; border-radius: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); }
+  .modal-foot { font-size: 13px; color: var(--ink-500); line-height: 1.7; }
+
+  .guide-step {
+    background: #f8fbff; border: 1px solid #e6eef9; border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .guide-step h4 { font-size: 14.5px; color: var(--navy-900); margin-bottom: 5px; }
+  .guide-step p { font-size: 13.5px; color: var(--ink-700); line-height: 1.7; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 260;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 11px 20px; border-radius: 999px;
+    background: rgba(11, 31, 58, 0.94); color: #fff; font-size: 13.5px; font-weight: 600;
+    box-shadow: 0 14px 32px rgba(6, 16, 34, 0.34);
+    transition: opacity 0.3s ease, transform 0.34s var(--ease-out-expo);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+    .hero-title-row { justify-content: center; }
+    .hero-quote { margin: 0 auto 28px; text-align: left; }
+    .hero-actions { justify-content: center; }
+    .upgrade-grid { grid-template-columns: repeat(2, 1fr); }
+    .showcase-grid { grid-template-columns: 1fr; gap: 28px; }
+    .dl-grid, .support-card { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav-links .nav-link { display: none; }
+    .brand-sub { display: none; }
+    .upgrade-grid, .letter-metas { grid-template-columns: 1fr; }
+    .showcase-stage { padding: 22px 18px; }
+    .showcase-tab { padding: 9px 14px; font-size: 13px; }
+    .support-left, .support-right { padding: 28px 20px; }
+    .letter-head, .letter-body, .form-card, .board-card { padding: 22px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .sparkle, .hero-pill .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sticky Frosted Navbar -->
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">D</span>
+      <span>
+        <span class="brand-title">D老师资源站</span>
+        <span class="brand-sub">TEACHER D</span>
+        <span class="brand-ver">2.0</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a class="nav-link" href="#about">关于 2.0</a>
+      <a class="nav-link" href="#showcase">实机演示</a>
+      <a class="nav-link" href="#download">资源下载</a>
+      <a class="nav-link" href="#support">应援回血</a>
+      <a class="nav-link" href="#message">留言信箱</a>
+      <a class="nav-cta" href="#download">下载 2.0 ↓</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-pill">
+        <span class="dot"></span>
+        <span>2.0 精绘对话纯净版 · Android v2.5 现已更新</span>
+      </div>
+      <div class="hero-title-row">
+        <h1 class="hero-title">D老师</h1>
+        <span class="hero-en">TEACHER D</span>
+      </div>
+      <div class="hero-tagline">I already know what you need.</div>
+      <blockquote class="hero-quote">
+        “别紧张，站到这里来就好。<strong>2.0 新版 APP 和实机演示都已经放在下面了</strong>，剩下的交给我。<br />
+        如果你愿意留下来 support 一下……我会记住的。”
+      </blockquote>
+      <div class="hero-actions">
+        <a class="btn btn-white" href="#download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载 2.0 APP
+        </a>
+        <a class="btn btn-glass-accent" href="#showcase">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          观看实机演示
+        </a>
+        <a class="btn btn-glass" href="#support">♡ 应援回血</a>
+        <a class="btn btn-glass" href="#message">✉ 留言信箱</a>
+      </div>
+    </div>
+
+    <div class="polaroid-wrap">
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✧</span>
+      <span class="sparkle s3">✦</span>
+      <div class="polaroid" id="heroPolaroid" role="button" tabindex="0" aria-label="点击与 D老师 互动">
+        <div class="polaroid-stage">
+          <div class="stage-live-badge"><span class="live-dot"></span><span>新增精绘对话界面 · 实景互动</span></div>
+          <canvas id="heroCanvas" width="480" height="616"></canvas>
+          <div class="stage-whisper" id="heroWhisper">今晚海很静，慢慢说，我在听。</div>
+        </div>
+        <div class="polaroid-caption">
+          <span>原作 · 画师 子午 @ZIWWWWWWWWW</span>
+          <span class="polaroid-hint">✦ 点一下互动</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Intro Strip -->
+<div class="intro-strip">
+  这里可以下载 APP、观看三模式实机演示、获取使用教程，也可以给开发的同人爱好者一点支持。<em>Nice to meet you.</em>
+</div>
+
+<!-- About 2.0 Upgrade Highlights -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">WHAT'S NEW · 更新亮点</div>
+      <h2 class="sec-title">2.0 升级清单</h2>
+      <p class="sec-desc">本次 2.0 重点升级了经典界面核心功能、新增精绘动态对话界面与酒馆轻游书架，并打磨为更轻快的纯净独立安装包。</p>
+    </div>
+
+    <div class="upgrade-grid">
+      <article class="upgrade-card reveal">
+        <div class="u-icon">💬</div>
+        <h3>经典模式 1:1 复刻</h3>
+        <p>默认熟悉界面，完整对齐编辑消息、重新生成与版本切换、一键复制、深度思考及自动朗读（含系统 TTS 兜底）。</p>
+        <span class="u-tag">经典复刻 · 高效对话</span>
+      </article>
+      <article class="upgrade-card reveal reveal-delay-1">
+        <div class="u-icon">🌊</div>
+        <h3>新增精绘对话界面</h3>
+        <p>全新精绘三态动态立绘（自然眨眼 + 说话口型同步），融合深海光影与动态鲸尾，纯原生 120fps 丝滑无卡顿。</p>
+        <span class="u-tag">全新视觉 · 动态陪伴</span>
+      </article>
+      <article class="upgrade-card reveal reveal-delay-2">
+        <div class="u-icon">📖</div>
+        <h3>酒馆轻游书架</h3>
+        <p>独立角色书架、人设卡片管理、斜杠指令与沉浸式角色扮演对话，和日常问答互不串戏。</p>
+        <span class="u-tag">沉浸轻游 · 独立书架</span>
+      </article>
+      <article class="upgrade-card reveal reveal-delay-3">
+        <div class="u-icon">🛡️</div>
+        <h3>独立纯净零打扰</h3>
+        <p>彻底移除多余外链跳转、更新弹窗与信息收集询问，同签名覆盖升级不丢记录，专注你和 D老师 的空间。</p>
+        <span class="u-tag">安卓纯净独立版</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Video Showcase Section -->
+<section class="section section-alt" id="showcase">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">SHOWCASE · 实机录屏展示</div>
+      <h2 class="sec-title">三个模式，一眼看懂 2.0</h2>
+      <p class="sec-desc">均为真机完整录屏，轻点标签平滑切换不同模式；左侧可随时播放暂停，感受每一处细节。</p>
+    </div>
+
+    <div class="showcase-tabs-wrap reveal">
+      <div class="showcase-tabs" id="showcaseTabs" role="tablist" aria-label="模式演示切换">
+        <div class="tab-glider" id="tabGlider"></div>
+        <button class="showcase-tab active" role="tab" aria-selected="true" data-mode="classic">01 经典模式</button>
+        <button class="showcase-tab" role="tab" aria-selected="false" data-mode="dteacher">02 D老师模式</button>
+        <button class="showcase-tab" role="tab" aria-selected="false" data-mode="tavern">03 酒馆模式</button>
+      </div>
+    </div>
+
+    <div class="showcase-stage reveal">
+      <div class="showcase-grid" id="showcaseGrid">
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <video id="showcaseVideo" playsinline preload="metadata" controls></video>
+            <div class="video-play-overlay" id="videoOverlay">
+              <button class="play-circle" id="playTrigger" aria-label="播放实机演示">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <span class="play-label" id="playLabel">点击播放实机演示</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-info">
+          <div class="mode-kicker" id="modeKicker">01 · CLASSIC MODE</div>
+          <h3 id="modeTitle">经典模式 · 熟悉的界面，全套顺手按键</h3>
+          <p class="showcase-quote" id="modeQuote">“不想折腾新界面的时候，这里就是你最熟悉的那个 DeepSeek。编辑、重做、朗读、语音通话，顺手就好。”</p>
+          <ul class="feature-list" id="modeFeatures"></ul>
+          <div class="showcase-btns">
+            <button class="btn btn-navy" id="btnTogglePlay">▶ 播放当前演示</button>
+            <button class="btn btn-soft" id="btnNextMode">切换下一个模式 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Download Section -->
+<section class="section" id="download">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">RESOURCES · 资源下载</div>
+      <h2 class="sec-title">在这里下载 APP</h2>
+      <p class="sec-desc">安装包与教程都放在下面，点击即可下载。第一次使用建议先看《上手与导入历史记录教程》。</p>
+    </div>
+
+    <div class="dl-grid">
+      <div class="dl-card-primary reveal">
+        <div>
+          <div class="pill-pink">★ 主程序 · 2.0 精绘纯净版</div>
+          <div class="dl-title">D老师.apk <span class="ver">v2.5 · 2.0 纯净版</span></div>
+          <p class="dl-sub">安卓安装包（v2.5 最新精绘纯净版），内置经典模式、全新精绘动态对话界面与酒馆轻游，下载安装即可使用；旧版可直接覆盖升级。</p>
+          <div class="dl-meta">
+            <span>▣ Android arm64-v8a</span>
+            <span>◈ 218 MB</span>
+            <span>✓ V1+V2+V3 签名</span>
+            <span>✓ 免费下载</span>
+          </div>
+        </div>
+        <div>
+          <div class="dl-actions">
+            <a class="dl-btn-main" href="https://drive.google.com/file/d/1atCFIUN8vP-PROEi62UwnEJ_9KSHQQZD/view" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              立即下载 APP（防拦截 ZIP 推荐）
+            </a>
+            <a class="dl-btn-sub" href="https://drive.google.com/file/d/12_N5mvPvw0X3-N5UejRsOMzNX4_jcJJc/view" target="_blank" rel="noopener noreferrer">
+              直接下载 .apk 安装包 · 或打开云盘目录
+            </a>
+          </div>
+          <p class="dl-note">※ 手机端若直接下载 .apk 被网盘提示拦截，推荐下载上方 ZIP 解压后安装。目前仅提供安卓版，暂不支持 iOS。</p>
+        </div>
+      </div>
+
+      <div class="dl-card-guide reveal reveal-delay-1">
+        <div>
+          <div class="pill-soft">📄 使用教程</div>
+          <h3>导入历史记录 &amp; 2.0 教程</h3>
+          <p>图文步骤说明，手把手带你导入原有 DeepSeek 聊天记录、切换三模式入口，以及开启语音朗读与通话功能。</p>
+          <div class="dl-guide-meta">
+            <span>▣ 图文指南</span>
+            <span>◈ 3 分钟上手</span>
+            <span>✓ 免费查看</span>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;">
+          <button class="dl-btn-dark" id="openGuideBtn">📖 在线查看图文教程</button>
+          <a class="btn btn-soft" style="width:100%;" href="./guide.html" target='_blank' rel='noopener noreferrer'>
+            打开独立教程页 →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Support Section (100% Preserved Original Personal Info & QRs) -->
+<section class="section section-alt" id="support">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">SUPPORT · 应援回血</div>
+      <h2 class="sec-title">给开发的同人爱好者回回血 ☕</h2>
+      <p class="sec-desc">如果这个工具帮到了你，欢迎请作者喝杯咖啡回回血，作者做这个 app 也烧了不少 token。金额随意，5 块、10 块、20块都是沉甸甸的心意。 Your support is noticed.</p>
+    </div>
+
+    <div class="support-card reveal">
+      <div class="support-left">
+        <div class="support-eyebrow">BUY ME A COFFEE · 请作者喝杯咖啡</div>
+        <h3>一点心意，就是动力</h3>
+        <p>从零做一个 app，调试、服务器、还有那烧掉的 token，都是实打实的投入。</p>
+        <div class="support-tip">
+          💡 <strong>怎么支持：</strong>右侧切换到微信或支付宝，用手机扫码即可；金额随意，5 / 10 / 20 块都是沉甸甸的心意。
+        </div>
+        <div class="support-zoom-note">点一下收款码可以放大，方便扫码 🙏</div>
+      </div>
+
+      <div class="support-right">
+        <div class="pay-tabs" role="tablist" aria-label="收款方式切换">
+          <button class="pay-tab active-wx" id="tabWechat" role="tab" aria-selected="true">💚 微信</button>
+          <button class="pay-tab" id="tabAlipay" role="tab" aria-selected="false">💙 支付宝</button>
+        </div>
+        <div class="qr-stage">
+          <button class="qr-card-btn" id="qrCardBtn" aria-label="点击放大收款码">
+            <img id="qrImage" alt="微信支付收款码" />
+          </button>
+        </div>
+        <div class="qr-caption" id="qrCaption">微信扫码 · 点击图片可放大</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Message Box Section -->
+<section class="section" id="message">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">MESSAGE BOX · 留言信箱</div>
+      <h2 class="sec-title">想说的话，我都在这里听着</h2>
+      <p class="sec-desc">你的每一条建议，我都会认真读完，然后一点点变成更好用的样子。 I'm listening.</p>
+    </div>
+
+    <div class="msg-stack">
+      <article class="letter-card reveal">
+        <div class="letter-head">
+          <div class="letter-icon">✉</div>
+          <div>
+            <h3>给亲爱的你</h3>
+            <span>DEAR USER · A LETTER FROM D</span>
+          </div>
+        </div>
+        <div class="letter-body">
+          <p>留个建议吧——<span class="hl">写得越详细，我就越懂你想要什么</span>。每一条我都会认真看，也会照着大家的需求一步步迭代更新。别担心，我会把它做好的。</p>
+          <p>接下来的小版本还会继续打磨细节。老实说，做这些挺烧 token 的……（哭）如果愿意的话，<span class="hl">回血可以让我快一点点</span>。</p>
+          <div class="letter-sig">—— D老师</div>
+          <div class="letter-metas">
+            <div class="meta-box">
+              <div class="k">📝 关于建议</div>
+              <div class="v">越详细越好，我会照着改</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">🌊 当前版本</div>
+              <div class="v">2.0 · v2.5 精绘纯净版</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">⚡ 关于回血</div>
+              <div class="v">可以加快一点点进度</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="form-card reveal">
+        <h3>✍️ 给我留个言</h3>
+        <p class="form-sub">你的建议我都会认真看，写得越详细越好哦。</p>
+        <form id="msgForm">
+          <input class="input" id="msgAuthor" type="text" maxlength="24" placeholder="你的称呼（可不填，默认匿名访客）" />
+          <textarea class="textarea" id="msgContent" maxlength="500" placeholder="想对 D老师说的话…… 建议、期待、想看的功能都可以写。"></textarea>
+          <div class="form-foot">
+            <span class="char-count" id="charCount">0 / 500</span>
+            <button class="submit-btn" type="submit">投递留言 📮</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="board-card reveal">
+        <div class="board-head">
+          <h3>💬 留言板</h3>
+          <span class="count-pill" id="msgCountPill">27 条留言</span>
+        </div>
+        <p class="form-sub" style="margin-bottom:0;">大家留下的话都在这里，我会一条条看的。</p>
+        <div class="board-list" id="boardList"></div>
+      </div>
+
+      <div class="board-cta-wrap reveal">
+        <a class="board-cta" href="#support">去应援回血，催更一下 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-disclaimer">
+      D老师（DeepSeek 拟人）形象版权归原作者 <strong>子午 ziwwwwwuuu / @ZIWWWWWW</strong> 所有；本站插画为风格化重新演绎，非官方作品，请勿用于商业用途。
+    </div>
+    <div class="footer-right">
+      <a class="footer-top-link" href="#top">回到顶部 ↑</a>
+      <span>·</span>
+      <span>Made with ♥ by fans</span>
+    </div>
+  </div>
+</footer>
+
+<!-- QR Zoom Modal -->
+<div class="modal-backdrop" id="qrModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <button class="modal-close" id="qrModalClose" aria-label="关闭">×</button>
+    <div class="modal-kicker">SCAN TO SUPPORT</div>
+    <div class="modal-title" id="qrModalTitle">微信收款码</div>
+    <img class="modal-qr-img" id="qrModalImg" alt="放大收款码" />
+    <div class="modal-foot">请用手机扫码 · 金额随意<br />感谢每一份心意，回血成功 🙏</div>
+  </div>
+</div>
+
+<!-- Quick Guide Modal -->
+<div class="modal-backdrop" id="guideModal" aria-hidden="true">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <button class="modal-close" id="guideModalClose" aria-label="关闭">×</button>
+    <div class="modal-kicker">QUICK START · 2.0 指南</div>
+    <div class="modal-title" id="guideModalTitle">上手与导入历史记录教程</div>
+    <div class="guide-step">
+      <h4>1. 下载与安装（安卓 arm64-v8a）</h4>
+      <p>如手机浏览器直接下载 .apk 遇系统拦截，建议选择「防拦截 ZIP 推荐」，在系统文件管理中解压后点击安装。旧版（v2.1–v2.4）同签名可直接覆盖升级，聊天记录自动保留。</p>
+    </div>
+    <div class="guide-step">
+      <h4>2. 导入 DeepSeek 历史记录</h4>
+      <p>从网页版或旧版导出对话 JSON 后，打开「D老师 2.0」→ 左上角菜单 → 设置 → 数据与导入，选择文件即可完整恢复历史会话。</p>
+    </div>
+    <div class="guide-step">
+      <h4>3. 三个模式怎么切换？</h4>
+      <p>打开左上角侧栏，顶部即可在「经典模式（默认）」「D老师（精绘对话界面）」「酒馆（角色扮演书架）」间自由切换。</p>
+    </div>
+    <div class="guide-step">
+      <h4>4. 自动朗读与语音通话</h4>
+      <p>2.0 已内置系统 TTS 自动兜底（适配 vivo OriginOS 等机型），开启消息下方的朗读图标或点击语音通话按钮即可流畅使用。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const RES = {"idle": "./assets/d-teacher-idle.webp", "blink": "./assets/d-teacher-blink.webp", "speak": "./assets/d-teacher-speak.webp", "rim": "./assets/d-teacher-rim.webp", "bg": "./assets/deepsea-midnight-bg.webp", "tail": "./assets/d-teacher-tail-fluid.webp", "wechat": "./assets/wechat-pay.png", "alipay": "./assets/alipay.jpg", "vid_classic": "./videos/demo-classic.mp4", "vid_dteacher": "./videos/demo-dteacher.mp4", "vid_tavern": "./videos/demo-tavern.mp4", "poster_classic": "./videos/poster-classic.webp", "poster_dteacher": "./videos/poster-dteacher.webp", "poster_tavern": "./videos/poster-tavern.webp"};
+  const INITIAL_MESSAGES = [{"author": "匿名访客", "timestamp": "2026-11-23 15:34", "content": "老师，这个发不了文件唉，发了文件之后不能角色扮演，说了一大堆很奇怪的话"}, {"author": "人", "timestamp": "2026-11-23 12:48", "content": "女神，你是不是把群解散了？˚▱˚，真的很喜欢你的APP，祝女神天天开心呀"}, {"author": "匿名访客", "timestamp": "2026-11-23 12:22", "content": "老大。重新生成和修改可以更新一下吗？有点不好用。"}, {"author": "九", "timestamp": "2026-11-23 12:01", "content": "礼可以加上搜索聊天记录的功能吗？或者这是我没找见这在哪里？"}, {"author": "匿名访客", "timestamp": "2026-11-23 10:28", "content": "太美味了呜呜呜听得懂人话！！立马给老大回回血！！"}, {"author": "匿名访客", "timestamp": "2026-11-23 04:13", "content": "好感动啊，爱您老大"}, {"author": "匿名访客", "timestamp": "2026-11-23 03:39", "content": "很感谢您！"}, {"author": "匿名访客", "timestamp": "2026-11-23 02:45", "content": "老大爱你😘"}, {"author": "匿名访客", "timestamp": "2026-11-22 15:12", "content": "老大能出网页版吗"}, {"author": "匿名访客", "timestamp": "2026-11-22 04:16", "content": "给老大回回血！爱你老大呜呜呜"}, {"author": "卿卿", "timestamp": "2026-11-22 00:54", "content": "老大我爱你祝你天天开心越来越漂亮么么哒"}, {"author": "匿名访客", "timestamp": "2026-11-21 13:57", "content": "老师，ios也想要呜呜呜"}, {"author": "辞染", "timestamp": "2026-11-21 12:01", "content": "老大NB啊。我要单独死一个墓碑刻满宁。。"}, {"author": "几时闲", "timestamp": "2026-11-21 11:56", "content": "老大iOS很想你"}, {"author": "匿名访客", "timestamp": "2026-11-21 11:14", "content": "希望ios也可以下载໒꒰ྀི∗ɞ̴̶̷ ·̮ ɞ̴̶̷∗꒱ྀིა"}, {"author": "匿名访客", "timestamp": "2026-11-21 11:01", "content": "给老大回回血，建议做个重新生成呀"}, {"author": "匿名访客", "timestamp": "2026-11-21 10:51", "content": "老师，下次更新可以再更新一个ios的吗？我是ios的，下不了这个呀😭😭"}, {"author": "匿名访客", "timestamp": "2026-11-21 09:52", "content": "你回来好不好 我真的哭死"}, {"author": "吱吱", "timestamp": "2026-11-21 09:44", "content": "老师有没有ios😭😭😭"}, {"author": "匿名访客", "timestamp": "2026-11-21 08:10", "content": "加那个重新生成的选项，其他都特别好，谢谢老大"}, {"author": "匿名访客", "timestamp": "2026-11-21 04:22", "content": "给老师回回血"}, {"author": "匿名访客", "timestamp": "2026-11-20 15:09", "content": "加油啊 等我有钱了就来回血"}, {"author": "匿名访客", "timestamp": "2026-11-20 14:00", "content": "增加重做选项，加油加油"}, {"author": "匿名访客", "timestamp": "2026-11-20 13:24", "content": "可以增加形象选择吗"}, {"author": "落椅子木", "timestamp": "2026-11-20 12:38", "content": "回血五块，加油加油"}, {"author": "匿名访客", "timestamp": "2026-11-20 12:34", "content": "希望同步官方app的编辑消息"}, {"author": "匿名访客", "timestamp": "2026-11-20 12:34", "content": "加油加油"}];
+  const STORAGE_KEY = "teacher_d_site_2_0_messages_v1";
+
+  /* ---------- Toast helper ---------- */
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  /* ---------- Navbar scroll shadow & active link ---------- */
+  const navbar = document.getElementById("navbar");
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const sections = ["about", "showcase", "download", "support", "message"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  function updateNavOnScroll() {
+    navbar.classList.toggle("scrolled", window.scrollY > 18);
+    let current = "";
+    const offset = window.scrollY + 140;
+    for (const sec of sections) {
+      if (offset >= sec.offsetTop) current = sec.id;
+    }
+    navLinks.forEach((a) => {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+    });
+  }
+  window.addEventListener("scroll", updateNavOnScroll, { passive: true });
+  updateNavOnScroll();
+
+  /* ---------- Scroll Reveal Observer ---------- */
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+    );
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("in"));
+  }
+
+  /* ---------- Live Scheme B Polaroid Canvas (Refined 3-Expression D老师) ---------- */
+  const canvas = document.getElementById("heroCanvas");
+  const ctx = canvas.getContext("2d");
+  const polaroid = document.getElementById("heroPolaroid");
+  const whisperEl = document.getElementById("heroWhisper");
+
+  const WHISPERS = [
+    "今晚海很静，慢慢说，我在听。",
+    "2.0 的新衣服还合身吗？点击下面就可以带走。",
+    "你上次留下的建议，我都记在小本子上了。",
+    "别紧张，站到这里来就好，剩下的交给我。"
+  ];
+  let whisperIdx = 0;
+  let whisperTimer = null;
+
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  const stageImgs = { bg: null, idle: null, blink: null, speak: null, rim: null, tail: null };
+  Promise.all([
+    loadImg(RES.bg),
+    loadImg(RES.idle),
+    loadImg(RES.blink),
+    loadImg(RES.speak),
+    loadImg(RES.rim),
+    loadImg(RES.tail),
+  ]).then(([bg, idle, blink, speak, rim, tail]) => {
+    stageImgs.bg = bg;
+    stageImgs.idle = idle;
+    stageImgs.blink = blink;
+    stageImgs.speak = speak;
+    stageImgs.rim = rim;
+    stageImgs.tail = tail;
+  });
+
+  let simT = 0;
+  let lastTs = 0;
+  let nextBlink = 2.6;
+  let blinkUntil = -1;
+  let speakUntil = -1;
+  let nodEnergy = 0, nodVel = 0;
+  let flickEnergy = 0, flickVel = 0;
+  let cueAt = -10;
+  const trailBubbles = [];
+
+  function spawnTrail(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      if (trailBubbles.length > 26) trailBubbles.shift();
+      trailBubbles.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 16,
+        r: 2 + Math.random() * 3.2,
+        vy: 24 + Math.random() * 26,
+        vx: (Math.random() - 0.5) * 14,
+        life: 1,
+        ph: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function triggerHeroInteraction() {
+    nodVel += 4.2;
+    flickVel += 3.8;
+    cueAt = simT;
+    speakUntil = simT + 2.5;
+    spawnTrail(canvas.width * 0.72, canvas.height * 0.72, 7);
+    whisperEl.textContent = WHISPERS[whisperIdx % WHISPERS.length];
+    whisperIdx += 1;
+    whisperEl.classList.add("show");
+    clearTimeout(whisperTimer);
+    whisperTimer = setTimeout(() => whisperEl.classList.remove("show"), 3200);
+  }
+
+  polaroid.addEventListener("click", triggerHeroInteraction);
+  polaroid.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerHeroInteraction();
+    }
+  });
+
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function renderStage(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+    lastTs = ts;
+    if (!reduceMotion) simT += dt;
+
+    nodVel += (-24 * nodEnergy - 6 * nodVel) * dt;
+    nodEnergy += nodVel * dt;
+    flickVel += (-14 * flickEnergy - 3.8 * flickVel) * dt;
+    flickEnergy += flickVel * dt;
+
+    if (simT >= nextBlink) {
+      blinkUntil = simT + 0.14;
+      nextBlink = simT + 3.0 + Math.random() * 2.4;
+    }
+
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Deep-sea midnight background
+    if (stageImgs.bg) {
+      const zoom = 1.06 + Math.sin(simT * 0.35) * 0.01;
+      const sc = Math.max(W / stageImgs.bg.width, H / stageImgs.bg.height) * zoom;
+      const bw = stageImgs.bg.width * sc;
+      const bh = stageImgs.bg.height * sc;
+      ctx.drawImage(stageImgs.bg, (W - bw) * 0.5, (H - bh) * 0.5 + Math.sin(simT * 0.5) * 3, bw, bh);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#102a4f"); g.addColorStop(1, "#040d1d");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    // Scheme B ocean grade
+    const ov = ctx.createLinearGradient(0, 0, 0, H);
+    ov.addColorStop(0, "rgba(4,14,34,0.44)");
+    ov.addColorStop(0.58, "rgba(5,16,38,0.56)");
+    ov.addColorStop(1, "rgba(3,10,24,0.82)");
+    ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H);
+
+    // 2. Overhead volumetric light shafts
+    const shafts = [
+      [0.24, 0.14, 0.22, 0.075, 0.42],
+      [0.52, 0.22, 0.14, 0.085, 0.31],
+      [0.78, 0.14, 0.04, 0.065, 0.48],
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    shafts.forEach(([u, wf, tilt, a, f], idx) => {
+      const sway = Math.sin(simT * f + idx * 1.8) * 0.035;
+      const pulse = 0.72 + 0.28 * Math.sin(simT * f * 1.4 + idx * 2.1);
+      ctx.save();
+      ctx.translate(u * W, -24);
+      ctx.rotate(tilt + sway);
+      const rw = wf * W, rh = H * 0.8;
+      const sg = ctx.createLinearGradient(0, 0, 0, rh);
+      sg.addColorStop(0, `rgba(175,240,255,${a * pulse})`);
+      sg.addColorStop(0.55, `rgba(110,205,255,${a * pulse * 0.4})`);
+      sg.addColorStop(1, "rgba(110,205,255,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(-rw * 0.5, 0, rw, rh);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // 3. Ambient rising bubbles
+    for (let i = 0; i < 16; i++) {
+      const u = ((i * 89 + 30) % 480) / 480;
+      const spd = 0.016 + (i % 4) * 0.006;
+      let v = (((i * 137) % 616) / 616 - simT * spd) % 1;
+      if (v < 0) v += 1;
+      const bx = u * W + Math.sin(simT * 1.3 + i) * 7;
+      const by = v * H;
+      const r = 1.6 + (i % 3) * 1.05;
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(196,238,255,0.26)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+
+    // 4. Fluid cobalt whale tail behind portrait
+    const breath = Math.sin(simT * 1.35);
+    const floatX = Math.sin(simT * 0.8) * 4.5;
+    const isSpeaking = simT < speakUntil;
+    const bobY = -breath * 4.5 + nodEnergy * 8 + (isSpeaking ? Math.sin(simT * 6.5) * 2.2 : 0);
+
+    if (stageImgs.tail) {
+      const n = 22;
+      const totalLen = W * 0.56;
+      const step = totalLen / n;
+      let cx = W * 0.52 + floatX * 0.5;
+      let cy = H * 0.78 + bobY * 0.7;
+      const xs = [cx], ys = [cy];
+      const omega = simT * (isSpeaking ? 2.1 : 1.55);
+      for (let i = 1; i <= n; i++) {
+        const u = i / n;
+        const bendU = u < 0.72 ? u : 0.72 + (u - 0.72) * 0.55;
+        const baseCurve = 0.2 - 1.42 * Math.pow(bendU, 1.18);
+        const wave = Math.sin(omega - u * 2.9) * (0.055 + 0.3 * Math.pow(u, 1.4));
+        const imp = flickEnergy * Math.sin(u * 2.3) * 0.25;
+        const ang = baseCurve + wave + imp;
+        cx += Math.cos(ang) * step;
+        cy += Math.sin(ang) * step;
+        xs.push(cx); ys.push(cy);
+      }
+      const sw = stageImgs.tail.width / n;
+      const sh = stageImgs.tail.height;
+      const dh = (W * 0.9 / 674) * sh * 0.5;
+      for (let i = 0; i < n; i++) {
+        const mx = (xs[i] + xs[i + 1]) * 0.5;
+        const my = (ys[i] + ys[i + 1]) * 0.5;
+        const dx = xs[i + 1] - xs[i];
+        const dy = ys[i + 1] - ys[i];
+        const segLen = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(Math.atan2(dy, dx));
+        ctx.drawImage(stageImgs.tail, i * sw, 0, Math.min(stageImgs.tail.width - i * sw, sw + 1.4), sh, -segLen * 0.5 - 0.8, -dh * 0.5, segLen + 1.6, dh);
+        ctx.restore();
+      }
+    }
+
+    // 5. Refined 3-expression portrait + silhouette cyan rim light
+    let activeImg = stageImgs.idle;
+    if (simT < blinkUntil && stageImgs.blink) activeImg = stageImgs.blink;
+    else if (isSpeaking && Math.sin(simT * 13.5) > 0.15 && stageImgs.speak) activeImg = stageImgs.speak;
+
+    if (activeImg) {
+      const aspect = activeImg.width / activeImg.height;
+      const targetH = H * 0.93;
+      const targetW = targetH * aspect;
+      const pivotX = W * 0.48 + floatX;
+      const baseBottomY = H + 10;
+      ctx.save();
+      ctx.translate(pivotX, baseBottomY + bobY);
+      ctx.rotate(Math.sin(simT * 0.72) * 0.011 + nodEnergy * 0.014);
+      ctx.scale(1 + breath * 0.006, 1 + breath * 0.009 - nodEnergy * 0.005);
+      ctx.drawImage(activeImg, -targetW * 0.5, -targetH, targetW, targetH);
+
+      if (stageImgs.rim) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.55 * (0.88 + 0.12 * Math.sin(simT * 1.6));
+        ctx.drawImage(stageImgs.rim, -targetW * 0.5, -targetH, targetW, targetH);
+      }
+      ctx.restore();
+
+      // Tap "!" cue
+      const cp = (simT - cueAt) / 0.84;
+      if (cp >= 0 && cp <= 1) {
+        const al = cp < 0.2 ? cp / 0.2 : cp > 0.6 ? (1 - cp) / 0.4 : 1;
+        ctx.save();
+        ctx.translate(pivotX - targetW * 0.28, baseBottomY - targetH * 0.77 - cp * 18);
+        ctx.rotate(-0.2);
+        ctx.fillStyle = `rgba(230,247,255,${al})`;
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -18); ctx.lineTo(3.5, -18); ctx.lineTo(2, -2); ctx.lineTo(-2, -2); ctx.closePath();
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 6, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 6. Trail bubbles from interaction
+    for (let i = trailBubbles.length - 1; i >= 0; i--) {
+      const b = trailBubbles[i];
+      b.y -= b.vy * dt;
+      b.x += (b.vx + Math.sin(simT * 4 + b.ph) * 10) * dt;
+      b.life -= dt * 0.55;
+      if (b.life <= 0) { trailBubbles.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(212,243,255,${b.life * 0.75})`;
+      ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    requestAnimationFrame(renderStage);
+  }
+  requestAnimationFrame(renderStage);
+
+  /* ---------- Showcase 3-Mode Smooth Switcher ---------- */
+  const MODES = {
+    classic: {
+      kicker: "01 · CLASSIC MODE（默认入口）",
+      title: "经典模式 · 熟悉界面，顺手七键",
+      quote: "“不想适应新布局的时候，打开就是最熟悉的 DeepSeek 界面。修改、重新生成、复制、自动朗读与经典语音通话，一应俱全。”",
+      video: RES.vid_classic,
+      poster: RES.poster_classic,
+      features: [
+        "1:1 复刻经典简洁界面，默认入口启动即聊，零学习成本",
+        "完整补齐编辑重发、重新生成、历史版本切换与一键复制",
+        "修复自动朗读并内置系统 TTS 兜底，适配 vivo 等安卓机型",
+        "保留经典珍珠球语音通话与加号图片/文件附件栏"
+      ]
+    },
+    dteacher: {
+      kicker: "02 · TEACHER D MODE（新增精绘对话界面）",
+      title: "D老师模式 · 新增精绘动态对话界面",
+      quote: "“今晚海很静，不用赶时间。新画的立绘会眨眼、会随说话动口型，轻轻点我一下，还有小彩蛋。”",
+      video: RES.vid_dteacher,
+      poster: RES.poster_dteacher,
+      features: [
+        "全新精绘对话界面，细腻立绘自然融入深海光影",
+        "三态动态引擎：自然眨眼、说话口型同步、流体钴蓝鲸尾与点击互动",
+        "纯 Flutter 120fps 原生渲染，彻底告别旧版卡顿，切换丝滑",
+        "伴随式语音通话沿用同套深海动态舞台，沉浸感不断档"
+      ]
+    },
+    tavern: {
+      kicker: "03 · TAVERN MODE（轻游书架）",
+      title: "酒馆模式 · 独立角色书架与沉浸轻游",
+      quote: "“想换一种故事氛围的时候，翻开酒馆书架就好。每张角色卡各自独立，斜杠指令、重做与设定都在手边。”",
+      video: RES.vid_tavern,
+      poster: RES.poster_tavern,
+      features: [
+        "内置轻游书架与角色卡片管理，支持独立背景与人设预设",
+        "专属斜杠指令栏与重新生成，角色扮演不串戏、不跳脱",
+        "独立历史记录库与精细化参数设置，长剧情体验更稳定",
+        "侧栏一键往返「经典 / D老师 / 酒馆」三大独立模式"
+      ]
+    }
+  };
+  const MODE_ORDER = ["classic", "dteacher", "tavern"];
+  let currentMode = "classic";
+
+  const tabsContainer = document.getElementById("showcaseTabs");
+  const tabButtons = Array.from(tabsContainer.querySelectorAll(".showcase-tab"));
+  const tabGlider = document.getElementById("tabGlider");
+  const showcaseGrid = document.getElementById("showcaseGrid");
+  const videoEl = document.getElementById("showcaseVideo");
+  const videoOverlay = document.getElementById("videoOverlay");
+  const playTrigger = document.getElementById("playTrigger");
+  const playLabel = document.getElementById("playLabel");
+  const modeKicker = document.getElementById("modeKicker");
+  const modeTitle = document.getElementById("modeTitle");
+  const modeQuote = document.getElementById("modeQuote");
+  const modeFeatures = document.getElementById("modeFeatures");
+  const btnTogglePlay = document.getElementById("btnTogglePlay");
+  const btnNextMode = document.getElementById("btnNextMode");
+
+  function positionGlider(btn) {
+    if (!btn) return;
+    tabGlider.style.width = btn.offsetWidth + "px";
+    tabGlider.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
+  }
+
+  function syncPlayButtons() {
+    const playing = !videoEl.paused && !videoEl.ended;
+    videoOverlay.classList.toggle("hidden", playing);
+    btnTogglePlay.textContent = playing ? "⏸ 暂停演示视频" : "▶ 播放当前演示";
+  }
+
+  function applyMode(modeKey, animate) {
+    const data = MODES[modeKey];
+    if (!data) return;
+    currentMode = modeKey;
+
+    tabButtons.forEach((b) => {
+      const active = b.dataset.mode === modeKey;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+      if (active) positionGlider(b);
+    });
+
+    const doSwap = () => {
+      videoEl.pause();
+      videoEl.src = data.video;
+      videoEl.poster = data.poster;
+      videoEl.load();
+      modeKicker.textContent = data.kicker;
+      modeTitle.textContent = data.title;
+      modeQuote.textContent = data.quote;
+      playLabel.textContent = "播放 · " + data.title.split(" · ")[0];
+      modeFeatures.innerHTML = data.features
+        .map((f) => `<li><span class="check">✓</span><span>${f}</span></li>`)
+        .join("");
+      syncPlayButtons();
+    };
+
+    if (animate) {
+      showcaseGrid.classList.add("switching");
+      setTimeout(() => {
+        doSwap();
+        requestAnimationFrame(() => showcaseGrid.classList.remove("switching"));
+      }, 210);
+    } else {
+      doSwap();
+    }
+  }
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.mode !== currentMode) applyMode(btn.dataset.mode, true);
+    });
+  });
+  window.addEventListener("resize", () => {
+    const activeBtn = tabButtons.find((b) => b.dataset.mode === currentMode);
+    positionGlider(activeBtn);
+  });
+
+  function toggleVideo() {
+    if (videoEl.paused) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }
+  playTrigger.addEventListener("click", toggleVideo);
+  btnTogglePlay.addEventListener("click", toggleVideo);
+  videoEl.addEventListener("play", syncPlayButtons);
+  videoEl.addEventListener("pause", syncPlayButtons);
+  videoEl.addEventListener("ended", syncPlayButtons);
+
+  btnNextMode.addEventListener("click", () => {
+    const idx = (MODE_ORDER.indexOf(currentMode) + 1) % MODE_ORDER.length;
+    applyMode(MODE_ORDER[idx], true);
+  });
+
+  applyMode("classic", false);
+  requestAnimationFrame(() => positionGlider(tabButtons[0]));
+
+  /* ---------- Support QR Smooth Switcher & Zoom Modal ---------- */
+  const tabWechat = document.getElementById("tabWechat");
+  const tabAlipay = document.getElementById("tabAlipay");
+  const qrCardBtn = document.getElementById("qrCardBtn");
+  const qrImage = document.getElementById("qrImage");
+  const qrCaption = document.getElementById("qrCaption");
+  const qrModal = document.getElementById("qrModal");
+  const qrModalTitle = document.getElementById("qrModalTitle");
+  const qrModalImg = document.getElementById("qrModalImg");
+  const qrModalClose = document.getElementById("qrModalClose");
+
+  let activePay = "wechat";
+  const PAY_MAP = {
+    wechat: { img: RES.wechat, title: "微信收款码", caption: "微信扫码 · 点击图片可放大" },
+    alipay: { img: RES.alipay, title: "支付宝收款码", caption: "支付宝扫码 · 点击图片可放大" }
+  };
+
+  function setPay(kind, animate) {
+    activePay = kind;
+    const item = PAY_MAP[kind];
+    tabWechat.className = "pay-tab" + (kind === "wechat" ? " active-wx" : "");
+    tabAlipay.className = "pay-tab" + (kind === "alipay" ? " active-ali" : "");
+    tabWechat.setAttribute("aria-selected", kind === "wechat" ? "true" : "false");
+    tabAlipay.setAttribute("aria-selected", kind === "alipay" ? "true" : "false");
+
+    if (animate) {
+      qrCardBtn.classList.add("fading");
+      setTimeout(() => {
+        qrImage.src = item.img;
+        qrImage.alt = item.title;
+        qrCaption.textContent = item.caption;
+        requestAnimationFrame(() => qrCardBtn.classList.remove("fading"));
+      }, 180);
+    } else {
+      qrImage.src = item.img;
+      qrImage.alt = item.title;
+      qrCaption.textContent = item.caption;
+    }
+  }
+  tabWechat.addEventListener("click", () => activePay !== "wechat" && setPay("wechat", true));
+  tabAlipay.addEventListener("click", () => activePay !== "alipay" && setPay("alipay", true));
+  setPay("wechat", false);
+
+  function openModal(el) {
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+  }
+  function closeModal(el) {
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
+  }
+
+  qrCardBtn.addEventListener("click", () => {
+    const item = PAY_MAP[activePay];
+    qrModalTitle.textContent = item.title;
+    qrModalImg.src = item.img;
+    openModal(qrModal);
+  });
+  qrModalClose.addEventListener("click", () => closeModal(qrModal));
+  qrModal.addEventListener("click", (e) => { if (e.target === qrModal) closeModal(qrModal); });
+
+  /* ---------- Guide Modal ---------- */
+  const guideModal = document.getElementById("guideModal");
+  const openGuideBtn = document.getElementById("openGuideBtn");
+  const guideModalClose = document.getElementById("guideModalClose");
+  const guideAnchorFallback = document.getElementById("guideAnchorFallback");
+
+  openGuideBtn.addEventListener("click", () => openModal(guideModal));
+  if (guideAnchorFallback) {
+    guideAnchorFallback.addEventListener("click", (e) => {
+      e.preventDefault();
+      openModal(guideModal);
+    });
+  }
+  guideModalClose.addEventListener("click", () => closeModal(guideModal));
+  guideModal.addEventListener("click", (e) => { if (e.target === guideModal) closeModal(guideModal); });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeModal(qrModal);
+      closeModal(guideModal);
+    }
+  });
+
+  /* ---------- Guestbook (All 27 Real 1.0 Messages + Local Persistence) ---------- */
+  const msgForm = document.getElementById("msgForm");
+  const msgAuthor = document.getElementById("msgAuthor");
+  const msgContent = document.getElementById("msgContent");
+  const charCount = document.getElementById("charCount");
+  const boardList = document.getElementById("boardList");
+  const msgCountPill = document.getElementById("msgCountPill");
+
+  function loadMessages() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved) && saved.length > 0) {
+        return [...saved, ...INITIAL_MESSAGES];
+      }
+    } catch (_) {}
+    return [...INITIAL_MESSAGES];
+  }
+
+  function saveUserMessage(entry) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const next = Array.isArray(saved) ? [entry, ...saved] : [entry];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderMessages(list, highlightFirst) {
+    msgCountPill.textContent = list.length + " 条留言";
+    boardList.innerHTML = list
+      .map((m, i) => {
+        const author = (m.author || "匿名访客").trim() || "匿名访客";
+        const initial = Array.from(author)[0] || "匿";
+        const cls = highlightFirst && i === 0 ? "msg-item fresh" : "msg-item";
+        return `<div class="${cls}">
+          <div class="msg-top">
+            <div class="msg-author">
+              <span class="msg-avatar">${escapeHtml(initial)}</span>
+              <span>${escapeHtml(author)}</span>
+            </div>
+            <span class="msg-time">${escapeHtml(m.timestamp)}</span>
+          </div>
+          <div class="msg-text">${escapeHtml(m.content)}</div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  let allMessages = loadMessages();
+  renderMessages(allMessages, false);
+
+  msgContent.addEventListener("input", () => {
+    charCount.textContent = msgContent.value.length + " / 500";
+  });
+
+  msgForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const content = msgContent.value.trim();
+    if (!content) {
+      showToast("先写点想对 D老师 说的话吧 ✉️");
+      msgContent.focus();
+      return;
+    }
+    const author = msgAuthor.value.trim() || "匿名访客";
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const entry = { author, timestamp: ts, content };
+
+    // Optional external backend hook if deployed with an API endpoint
+    if (window.TEACHER_D_MESSAGE_API) {
+      fetch(window.TEACHER_D_MESSAGE_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    }
+
+    saveUserMessage(entry);
+    allMessages = [entry, ...allMessages];
+    renderMessages(allMessages, true);
+    msgContent.value = "";
+    charCount.textContent = "0 / 500";
+    boardList.scrollTop = 0;
+    showToast("留言已投递，D老师 收到啦 📮");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>D老师 2.0 · 快速上手与历史记录导入教程</title>
+<style>
+  :root{
+    --navy:#0b1f3a;--blue:#1b4f9c;--accent:#2563eb;--bg:#f5f9ff;--card:#ffffff;
+    --text:#0f172a;--muted:#475569;--border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;padding:32px 18px 64px}
+  .wrap{max-width:780px;margin:0 auto}
+  .hero{background:linear-gradient(135deg,#0b1f3a 0%,#123a7a 55%,#1b4f9c 100%);color:#fff;border-radius:24px;padding:34px 32px;box-shadow:0 18px 48px rgba(11,31,58,.18);margin-bottom:24px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:12px;letter-spacing:.08em;margin-bottom:12px}
+  .hero h1{font-size:26px;font-weight:700;margin-bottom:8px}
+  .hero p{color:rgba(255,255,255,.82);font-size:14.5px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 26px;margin-bottom:18px;box-shadow:0 6px 24px rgba(15,23,42,.04)}
+  h2{font-size:18px;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .step-num{width:26px;height:26px;border-radius:50%;background:#e0ecff;color:var(--blue);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  ol,ul{padding-left:20px;color:var(--muted);font-size:14.5px}
+  li{margin-bottom:6px}
+  .tip{background:#eff6ff;border-left:3px solid var(--accent);padding:12px 14px;border-radius:10px;font-size:13.5px;color:#1e3a8a;margin-top:12px}
+  .back{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--blue);text-decoration:none;font-weight:600;font-size:14px}
+  .back:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">TEACHER D · 2.0 GUIDE</div>
+    <h1>D老师 2.0 上手与导入历史记录教程</h1>
+    <p>三分钟完成安装、API 配置、DeepSeek 历史记录导入与三模式切换。</p>
+  </div>
+  <div class="card">
+    <h2><span class="step-num">1</span>下载与安装（安卓专属）</h2>
+    <ol>
+      <li>如手机浏览器直接下载 <code>.apk</code> 被拦截，推荐下载 <strong>防拦截 ZIP 压缩包</strong>，使用系统「文件管理」解压后点击 <code>.apk</code> 安装。</li>
+      <li>已安装旧版（v2.1–v2.4）的用户，使用相同签名包可直接覆盖升级，本地聊天记录不会丢失。</li>
+      <li>目前仅支持 Android（arm64-v8a），暂不提供 iOS 版本。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2><span class="step-num">2</span>导入原有 DeepSeek 聊天记录</h2>
+    <ol>
+      <li>在原 DeepSeek 官网或旧版 App 中导出聊天记录 JSON 文件（<code>conversations.json</code>）。</li>
+      <li>打开「D老师 2.0」→ 点击左上角侧栏 → 进入「设置」→ 选择「数据与导入」。</li>
+      <li>选取导出的记录文件，等待数秒解析完成即可在侧栏历史列表中查看并继续对话。</li>
+    </ol>
+    <div class="tip">💡 提示：建议定期在「设置 → 导出备份」保存一份本地对话记录，换机无忧。</div>
+  </div>
+  <div class="card">
+    <h2><span class="step-num">3</span>三大模式自由切换</h2>
+    <ul>
+      <li><strong>经典模式（默认入口）</strong>：1:1 复刻熟悉界面，支持深度思考、联网搜索、编辑消息、重新生成、复制、自动朗读与经典珍珠球语音通话。</li>
+      <li><strong>D老师模式（新增精绘对话界面）</strong>：全新精绘三态动态立绘（自然眨眼、说话口型同步、深海光束与动态鲸尾），120fps 纯原生丝滑渲染，点击人物即可互动。</li>
+      <li><strong>酒馆模式</strong>：轻游书架与角色卡片管理，支持独立设定、斜杠指令、重新生成与角色扮演沉浸对话。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2><span class="step-num">4</span>常见问题速查</h2>
+    <ul>
+      <li><strong>自动朗读无声音？</strong> 2.0 已内置系统 Android TTS 自动兜底（适配 vivo OriginOS 等机型），如仍静音请确认手机媒体音量已开启且系统语音引擎已启用。</li>
+      <li><strong>想切换默认入口？</strong> 点击左上角菜单图标，在侧栏顶部即可在「经典 / D老师 / 酒馆」三个模式间一键切换。</li>
+    </ul>
+  </div>
+  <a class="back" href="./index.html">← 返回 D老师资源站 2.0</a>
+</div>
+</body>
+</html>
