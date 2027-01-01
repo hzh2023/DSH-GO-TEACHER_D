@@ -27,12 +27,16 @@ class _DTeacherAssets {
   _DTeacherAssets({
     required this.bg,
     required this.portrait,
+    required this.blink,
+    required this.speak,
     required this.rim,
     required this.tail,
   });
 
   final ui.Image? bg;
   final ui.Image? portrait;
+  final ui.Image? blink;
+  final ui.Image? speak;
   final ui.Image? rim;
   final ui.Image? tail;
 
@@ -58,8 +62,9 @@ class _DTeacherAssets {
     }
   }
 
-  /// Bakes the cool midnight underwater bounce light and lower suit hem fade
-  /// into the portrait texture once, eliminating per-frame offscreen saveLayer().
+  /// Bakes the luminous Scheme B midnight underwater bounce light and lower
+  /// suit hem fade into each portrait expression once, eliminating per-frame
+  /// offscreen saveLayer() while preserving refined face & hair highlights.
   static ui.Image? _bakePortrait(ui.Image? raw) {
     if (raw == null) return null;
     try {
@@ -77,9 +82,9 @@ class _DTeacherAssets {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0x3D14448A),
-              Color(0x520A224E),
-              Color(0x9E040F26),
+              Color(0x2214448A),
+              Color(0x3A0A224E),
+              Color(0x86040F26),
             ],
             stops: [0.0, 0.56, 1.0],
           ).createShader(full),
@@ -92,7 +97,7 @@ class _DTeacherAssets {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x00041026), Color(0xBC040E22)],
+            colors: [Color(0x00041026), Color(0xD2040E22)],
           ).createShader(hemRect),
       );
       final picture = recorder.endRecording();
@@ -152,14 +157,18 @@ class _DTeacherAssets {
     final results = await Future.wait([
       _decodeAsset('assets/companion/deepsea-midnight-bg.webp'),
       _decodeAsset('assets/companion/d-teacher-portrait-cutout.png'),
+      _decodeAsset('assets/companion/d-teacher-blink.webp'),
+      _decodeAsset('assets/companion/d-teacher-speak.webp'),
       _decodeAsset('assets/companion/d-teacher-rim.webp'),
       _decodeAsset('assets/companion/d-teacher-tail-fluid.webp'),
     ]);
     final loaded = _DTeacherAssets(
       bg: results[0],
       portrait: _bakePortrait(results[1]),
-      rim: results[2],
-      tail: _bakeTail(results[3]),
+      blink: _bakePortrait(results[2]),
+      speak: _bakePortrait(results[3]),
+      rim: results[4],
+      tail: _bakeTail(results[5]),
     );
     _cached = loaded;
     return loaded;
@@ -232,6 +241,9 @@ class _DTeacherMidnightBackdropState extends State<DTeacherMidnightBackdrop>
   double _nodVel = 0.0;
   double _cueAt = -10.0;
   double _bubbleAcc = 0.0;
+  double _nextBlinkAt = 2.8;
+  double _blinkEndAt = -1.0;
+  double _speakPhase = 0.0;
   Offset _lastFlukeTip = const Offset(290, 520);
   final List<_TrailBubble> _trailBubbles = [];
   final math.Random _rng = math.Random(42);
@@ -239,6 +251,8 @@ class _DTeacherMidnightBackdropState extends State<DTeacherMidnightBackdrop>
   final Float64List _tailYs = Float64List(_DTeacherCinemaPainter._tailSlices + 1);
 
   bool get _shouldRun => widget.animate && !widget.compact;
+  bool get _isBlinking => _simTime < _blinkEndAt;
+  bool get _isMouthOpen => widget.mood == DTeacherMood.speaking && math.sin(_speakPhase) > 0.15;
 
   @override
   void initState() {
@@ -316,7 +330,19 @@ class _DTeacherMidnightBackdropState extends State<DTeacherMidnightBackdrop>
     _nodVel += (-26.0 * _nodEnergy - 6.2 * _nodVel) * dt;
     _nodEnergy += _nodVel * dt;
 
+    // Natural automatic blink every ~3.0–5.4s (140ms closed eyes)
+    if (_simTime >= _nextBlinkAt) {
+      _blinkEndAt = _simTime + 0.14;
+      _nextBlinkAt = _simTime + 3.0 + _rng.nextDouble() * 2.4;
+    }
+
     final speaking = widget.mood == DTeacherMood.speaking;
+    if (speaking) {
+      _speakPhase += dt * 13.5;
+    } else {
+      _speakPhase = 0.0;
+    }
+
     _bubbleAcc += dt * (speaking ? 1.85 : 0.78);
     if (_bubbleAcc >= 1.0) {
       _bubbleAcc = 0.0;
@@ -417,13 +443,14 @@ class _DTeacherCinemaPainter extends CustomPainter {
       _paintMidBubbles(canvas, w, h, t);
     }
 
-    // Character framing geometry (matches Scheme B proportions)
+    // Character framing geometry (matches refined 680x886 portrait proportions)
     final bottomLift = compact ? 0.0 : math.max(0.0, bottomInset - 36.0);
     final usableH = math.max(120.0, h - bottomInset - (compact ? 4.0 : 54.0));
-    const aspect = 788.0 / 908.0;
+    final pBase = assets.portrait!;
+    final aspect = pBase.height > 0 ? pBase.width / pBase.height : (680.0 / 886.0);
     final targetW = compact
         ? w * 0.94
-        : math.min(w * 0.94, math.min(440.0, usableH * aspect * 0.94));
+        : math.min(w * 0.94, math.min(440.0, usableH * aspect * 0.96));
     final targetH = targetW / aspect;
 
     final breath = active ? math.sin(t * 1.35) : 0.0;
@@ -685,7 +712,14 @@ class _DTeacherCinemaPainter extends CustomPainter {
     required double bobY,
     required double floatX,
   }) {
-    final pImg = assets.portrait!;
+    final ui.Image pImg;
+    if (active && state._isBlinking && assets.blink != null) {
+      pImg = assets.blink!;
+    } else if (active && state._isMouthOpen && assets.speak != null) {
+      pImg = assets.speak!;
+    } else {
+      pImg = assets.portrait!;
+    }
     final tiltRad = active ? (math.sin(t * 0.72) * 0.011 + state._nodEnergy * 0.014) : 0.0;
     final scaleX = 1.0 + breath * 0.006;
     final scaleY = 1.0 + breath * 0.0095 - state._nodEnergy * 0.006;
@@ -863,8 +897,8 @@ class _StaticFallbackBackdrop extends StatelessWidget {
         final h = constraints.maxHeight.isFinite ? constraints.maxHeight : 844.0;
         final bottomLift = compact ? 0.0 : math.max(0.0, bottomInset - 36.0);
         final usableH = math.max(120.0, h - bottomInset - (compact ? 4.0 : 54.0));
-        const aspect = 788.0 / 908.0;
-        final targetW = compact ? w * 0.94 : math.min(w * 0.94, math.min(440.0, usableH * aspect * 0.94));
+        const aspect = 680.0 / 886.0;
+        final targetW = compact ? w * 0.94 : math.min(w * 0.94, math.min(440.0, usableH * aspect * 0.96));
         final targetH = targetW / aspect;
         final portraitLeft = (w - targetW) * 0.5 - (compact ? 0.0 : w * 0.03);
         return ClipRect(
