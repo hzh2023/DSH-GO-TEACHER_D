@@ -9,5 +9,5 @@ D老师资源站 2.0 · 静态部署压缩包说明
 
 如何部署：
 1. 直接将本压缩包上传至 WorkBuddy / Cloudflare Pages / Vercel / Netlify / 任意静态托管平台，解压到站点根目录即可访问。
-2. 下载按钮默认直接下载 APK（优先自动识别同目录 `./teacher-d.apk`，否则指向 GitHub Release 直链 `https://github.com/hzh2023/DSH-GO-TEACHER_D/releases/download/v2.5/teacher-d.apk`），不经过网盘、无需解压 ZIP。
+2. 下载按钮固定为同目录直链 `./teacher-d.apk`（与 1.0 完全一致，不跳转 GitHub 或谷歌网盘、无需 ZIP）。部署时将 v2.5 安装包重命名为 `teacher-d.apk` 放到与 `index.html` 同级的网站根目录，点击「立即下载 APP」即可直接下载 APK。
 3. 留言板默认保留 1.0 全部 27 条真实留言并支持浏览器本地即时新增；如需接入后端持久化，可在页面中设置 `window.TEACHER_D_MESSAGE_API = "你的接口地址"`。

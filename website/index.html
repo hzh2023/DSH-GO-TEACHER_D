@@ -954,7 +954,7 @@
         </div>
         <div>
           <div class="dl-actions">
-            <a class="dl-btn-main" id="apkDownloadBtn" href="https://github.com/hzh2023/DSH-GO-TEACHER_D/releases/download/v2.5/teacher-d.apk" download="teacher-d.apk">
+            <a class="dl-btn-main" id="apkDownloadBtn" href="./teacher-d.apk" download="teacher-d.apk">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               立即下载 APP
             </a>
@@ -1150,14 +1150,6 @@
   const STORAGE_KEY = "teacher_d_site_2_0_messages_v1";
 
   /* ---------- Toast helper ---------- */
-  // Auto-prefer same-origin ./teacher-d.apk if hosted alongside index.html (e.g. WorkBuddy CDN), else keep GitHub Release direct APK URL
-  const apkBtn = document.getElementById("apkDownloadBtn");
-  if (apkBtn && location.protocol.startsWith("http")) {
-    fetch("./teacher-d.apk", { method: "HEAD" })
-      .then((r) => { if (r.ok) apkBtn.setAttribute("href", "./teacher-d.apk"); })
-      .catch(() => {});
-  }
-
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
   function showToast(msg) {
