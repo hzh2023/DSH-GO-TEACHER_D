@@ -947,22 +947,19 @@
           <p class="dl-sub">安卓安装包（v2.5 最新精绘纯净版），内置经典模式、全新精绘动态对话界面与酒馆轻游，下载安装即可使用；旧版可直接覆盖升级。</p>
           <div class="dl-meta">
             <span>▣ Android arm64-v8a</span>
-            <span>◈ 218 MB</span>
+            <span>◈ 218.7 MB</span>
             <span>✓ V1+V2+V3 签名</span>
             <span>✓ 免费下载</span>
           </div>
         </div>
         <div>
           <div class="dl-actions">
-            <a class="dl-btn-main" href="https://drive.google.com/file/d/1atCFIUN8vP-PROEi62UwnEJ_9KSHQQZD/view" target="_blank" rel="noopener noreferrer">
+            <a class="dl-btn-main" id="apkDownloadBtn" href="https://github.com/hzh2023/DSH-GO-TEACHER_D/releases/download/v2.5/teacher-d.apk" download="teacher-d.apk">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              立即下载 APP（防拦截 ZIP 推荐）
-            </a>
-            <a class="dl-btn-sub" href="https://drive.google.com/file/d/12_N5mvPvw0X3-N5UejRsOMzNX4_jcJJc/view" target="_blank" rel="noopener noreferrer">
-              直接下载 .apk 安装包 · 或打开云盘目录
+              立即下载 APP
             </a>
           </div>
-          <p class="dl-note">※ 手机端若直接下载 .apk 被网盘提示拦截，推荐下载上方 ZIP 解压后安装。目前仅提供安卓版，暂不支持 iOS。</p>
+          <p class="dl-note">※ 点击直接下载 Android 安装包（teacher-d.apk），下载后安装即可；旧版可直接覆盖升级，目前暂不支持 iOS。</p>
         </div>
       </div>
 
@@ -1125,7 +1122,7 @@
     <div class="modal-title" id="guideModalTitle">上手与导入历史记录教程</div>
     <div class="guide-step">
       <h4>1. 下载与安装（安卓 arm64-v8a）</h4>
-      <p>如手机浏览器直接下载 .apk 遇系统拦截，建议选择「防拦截 ZIP 推荐」，在系统文件管理中解压后点击安装。旧版（v2.1–v2.4）同签名可直接覆盖升级，聊天记录自动保留。</p>
+      <p>点击「立即下载 APP」直接下载 teacher-d.apk 安装包，下载完成后打开安装即可。旧版（v2.1–v2.4）同签名可直接覆盖升级，聊天记录自动保留。</p>
     </div>
     <div class="guide-step">
       <h4>2. 导入 DeepSeek 历史记录</h4>
@@ -1153,6 +1150,14 @@
   const STORAGE_KEY = "teacher_d_site_2_0_messages_v1";
 
   /* ---------- Toast helper ---------- */
+  // Auto-prefer same-origin ./teacher-d.apk if hosted alongside index.html (e.g. WorkBuddy CDN), else keep GitHub Release direct APK URL
+  const apkBtn = document.getElementById("apkDownloadBtn");
+  if (apkBtn && location.protocol.startsWith("http")) {
+    fetch("./teacher-d.apk", { method: "HEAD" })
+      .then((r) => { if (r.ok) apkBtn.setAttribute("href", "./teacher-d.apk"); })
+      .catch(() => {});
+  }
+
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
   function showToast(msg) {
